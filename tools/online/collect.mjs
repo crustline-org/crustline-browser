@@ -126,6 +126,27 @@ async function getBuffer(url) {
   return Buffer.from(await response.arrayBuffer());
 }
 
+const KEEP_MS = 48 * 3600_000;
+const HISTORY_MS = 48 * 3600_000;
+
+/**
+ * Joins the fresh counts with what is already published. A project whose
+ * source did not answer keeps its last number, with the time it was taken,
+ * for up to two days. The total of each run is added to the history.
+ */
+export function merge(previous, fresh, sources, now) {
+  const counts = {};
+  for (const [id, count] of Object.entries(previous?.counts ?? {})) {
+    const at = Date.parse(count.at ?? previous.updated_at ?? "");
+    if (Number.isFinite(at) && now - at <= KEEP_MS) counts[id] = { ...count, at: new Date(at).toISOString() };
+  }
+  const stamp = new Date(now).toISOString();
+  for (const [id, count] of Object.entries(fresh)) counts[id] = { ...count, at: stamp };
+  const history = (previous?.history ?? []).filter((point) => now - Date.parse(point.at) <= HISTORY_MS && Number.isInteger(point.players));
+  if (sources.length > 0) history.push({ at: stamp, players: Object.values(counts).reduce((sum, count) => sum + count.players, 0) });
+  return { updated_at: sources.length > 0 ? stamp : previous?.updated_at ?? null, sources, counts, history };
+}
+
 async function main() {
   const { projects } = JSON.parse(await readFile("site/data/projects.json", "utf8"));
   const readers = [
@@ -133,32 +154,29 @@ async function main() {
     ["MTA master server list", async () => countMta(projects, parseMtaList(await getBuffer(MTA_LIST)))],
     ["FiveM servers, asked one by one", async () => countFivem(projects)],
   ];
-  const counts = {};
+  const fresh = {};
   const sources = [];
   for (const [name, read] of readers) {
     try {
       const found = await read();
-      Object.assign(counts, found);
+      Object.assign(fresh, found);
       sources.push(name);
       console.log(`${name}: ${Object.keys(found).length} projects`);
       for (const [id, count] of Object.entries(found)) console.log(`  ${id}: ${count.players} players on ${count.servers} servers`);
     } catch (error) {
-      // A source that fails leaves its projects without a number this time.
       console.log(`${name}: could not be read (${error.message})`);
     }
   }
-  let result = { updated_at: new Date().toISOString(), sources, counts };
-  if (sources.length === 0) {
-    // Nothing could be read. The numbers that are already published stay,
-    // with their own time, so the page never shows a made-up moment.
-    try {
-      result = await getJson(PUBLISHED);
-      console.log("Kept the numbers that are already published.");
-    } catch {
-      result = { updated_at: null, sources: [], counts: {} };
-      console.log("Nothing is published yet either. The page will show no numbers.");
-    }
+  let previous = null;
+  try {
+    previous = await getJson(PUBLISHED);
+  } catch (error) {
+    console.log(`Nothing published could be read (${error.message}). The history starts again.`);
   }
+  const listed = new Set(projects.map((project) => project.id));
+  const result = merge(previous, fresh, sources, Date.now());
+  for (const id of Object.keys(result.counts)) if (!listed.has(id)) delete result.counts[id];
+  console.log(`Published: ${Object.keys(result.counts).length} projects, ${result.history.length} points of history.`);
   await writeFile("site/data/online.json", `${JSON.stringify(result, null, 2)}\n`);
 }
 

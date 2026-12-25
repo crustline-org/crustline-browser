@@ -61,10 +61,12 @@ a:hover { color: #e3b67c; }
 .stats__note { margin: 0; color: var(--muted); font-size: 15px; max-width: 460px; }
 /* The page is a plain directory while no server reports live numbers. */
 .directory-only { display: none; }
-.no-live .directory-only { display: revert; }
-.no-live .stat.directory-only { display: flex; }
-.no-live .live-only, .no-live .servers .cell-uptime, .no-players .servers .cell-players { display: none; }
-.no-live .stats { justify-content: center; }
+.no-players .directory-only { display: revert; }
+.no-players .stat.directory-only { display: flex; }
+.no-live .live-only, .no-live .servers .cell-uptime, .no-players .servers .cell-players, .no-players .players-only { display: none; }
+#chart-box { display: flex; flex-direction: column; gap: 8px; }
+#chart-box[hidden] { display: none; }
+.no-players .stats { justify-content: center; }
 .dash { color: var(--muted); }
 .chart { width: 100%; height: 150px; display: block; }
 .chart__axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); }
