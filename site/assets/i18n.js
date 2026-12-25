@@ -3,7 +3,6 @@
 
 export const LOCALES = {
   en: {
-    group_cis: "CIS",
     th_language: "Language",
     name: "English",
     title: "OpenTrack: GTA multiplayer servers",
@@ -68,7 +67,6 @@ export const LOCALES = {
     language_switch: "Interface language",
   },
   ru: {
-    group_cis: "СНГ",
     th_language: "Язык",
     name: "Русский",
     title: "OpenTrack: серверы GTA",
@@ -133,7 +131,6 @@ export const LOCALES = {
     language_switch: "Язык интерфейса",
   },
   uk: {
-    group_cis: "СНД",
     th_language: "Мова",
     name: "Українська",
     title: "OpenTrack: сервери GTA",
@@ -198,7 +195,6 @@ export const LOCALES = {
     language_switch: "Мова інтерфейсу",
   },
   de: {
-    group_cis: "GUS",
     th_language: "Sprache",
     name: "Deutsch",
     title: "OpenTrack: GTA-Multiplayer-Server",
@@ -263,7 +259,6 @@ export const LOCALES = {
     language_switch: "Sprache der Oberfläche",
   },
   pl: {
-    group_cis: "WNP",
     th_language: "Język",
     name: "Polski",
     title: "OpenTrack: serwery GTA multiplayer",
@@ -328,7 +323,6 @@ export const LOCALES = {
     language_switch: "Język interfejsu",
   },
   es: {
-    group_cis: "CEI",
     th_language: "Idioma",
     name: "Español",
     title: "OpenTrack: servidores multijugador de GTA",
@@ -393,7 +387,6 @@ export const LOCALES = {
     language_switch: "Idioma de la interfaz",
   },
   pt: {
-    group_cis: "CEI",
     th_language: "Idioma",
     name: "Português",
     title: "OpenTrack: servidores multiplayer de GTA",
@@ -458,7 +451,6 @@ export const LOCALES = {
     language_switch: "Idioma da interface",
   },
   ro: {
-    group_cis: "CSI",
     th_language: "Limbă",
     name: "Română",
     title: "OpenTrack: servere GTA multiplayer",
@@ -523,7 +515,6 @@ export const LOCALES = {
     language_switch: "Limba interfeței",
   },
   tr: {
-    group_cis: "BDT",
     th_language: "Dil",
     name: "Türkçe",
     title: "OpenTrack: GTA çok oyunculu sunucuları",
@@ -588,7 +579,6 @@ export const LOCALES = {
     language_switch: "Arayüz dili",
   },
   cs: {
-    group_cis: "SNS",
     th_language: "Jazyk",
     name: "Čeština",
     title: "OpenTrack: GTA multiplayerové servery",
@@ -691,15 +681,6 @@ export function preferredLanguages(browserLanguages, chosen) {
   return list;
 }
 
-// Languages that are shown and filtered as one group. Projects of the CIS
-// countries share players across borders, so the group stands for all of them.
-const CIS = new Set(["ru", "uk", "be", "kk", "ky", "uz", "tg", "hy", "az"]);
-
-/** The group a language belongs to: "cis", or the language itself. */
-export function languageGroup(code) {
-  return CIS.has(code) ? "cis" : code;
-}
-
 /**
  * How near a project is to the visitor: 0 for a project in one of the
  * visitor's languages, 1 for an English one, 2 for the rest. When nothing in
@@ -707,7 +688,6 @@ export function languageGroup(code) {
  */
 export function languageRank(projectLanguages, preferred) {
   const languages = projectLanguages ?? [];
-  const groups = preferred.map(languageGroup);
-  if (languages.some((code) => groups.includes(languageGroup(code)))) return 0;
+  if (languages.some((code) => preferred.includes(code))) return 0;
   return languages.includes("en") ? 1 : 2;
 }

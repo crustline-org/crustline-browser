@@ -8,16 +8,16 @@
 // The page never shows offline servers.
 
 import { flag } from "./flags.js";
-import { LOCALES, languageGroup, languageRank, pickLocale, preferredLanguages, translator } from "./i18n.js";
+import { LOCALES, languageRank, pickLocale, preferredLanguages, translator } from "./i18n.js";
 
 const { api: API_URL, directory: DIRECTORY_URL, online: ONLINE_URL } = document.documentElement.dataset;
 const REFRESH_MS = 60_000;
 const SVG = "http://www.w3.org/2000/svg";
 
 const GAMES = [
-  { id: "gta-sa", name: "GTA San Andreas", short: "SA" },
-  { id: "gta-v", name: "GTA V", short: "V" },
-  { id: "gta-vi", name: "GTA VI", short: "VI" },
+  { id: "gta-sa", name: "GTA San Andreas", short: "SA", picture: "assets/games/gta-sa.png" },
+  { id: "gta-v", name: "GTA V", short: "V", picture: "assets/games/gta-v.png" },
+  { id: "gta-vi", name: "GTA VI", short: "VI", picture: "assets/games/gta-vi.png" },
 ];
 
 // Languages with translated project descriptions, in data/projects.<code>.json.
@@ -75,8 +75,17 @@ function gameName(id) {
   return GAMES.find((game) => game.id === id)?.name ?? id;
 }
 
+/** The picture of a game, or its short name for a game without one. */
+function gamePicture(id, className) {
+  const game = GAMES.find((item) => item.id === id);
+  if (!game?.picture) return el("span", className, game?.short ?? "?");
+  const picture = el("img", className);
+  picture.src = game.picture;
+  picture.alt = "";
+  return picture;
+}
+
 function languageName(code) {
-  if (code === "cis") return t("group_cis");
   try {
     const name = languageNames.of(code) ?? code;
     return name.charAt(0).toLocaleUpperCase(state.locale) + name.slice(1);
@@ -124,9 +133,9 @@ function filtered(skip = []) {
     if (!skip.includes("game") && state.game !== "all" && server.game !== state.game) return false;
     if (!skip.includes("platform") && state.platform !== "all" && server.platform !== state.platform) return false;
     if (!skip.includes("mode") && state.mode !== "all" && !server.modes.includes(state.mode)) return false;
-    if (!skip.includes("language") && state.language !== "all" && !server.languages.some((code) => languageGroup(code) === state.language)) return false;
+    if (!skip.includes("language") && state.language !== "all" && !server.languages.includes(state.language)) return false;
     if (query) {
-      const languages = server.languages.flatMap((code) => [code, languageName(code), languageName(languageGroup(code))]);
+      const languages = server.languages.flatMap((code) => [code, languageName(code)]);
       const text = [server.name, server.description, ...(server.tags ?? []), ...languages, server.platform, ...server.modes, gameName(server.game)].join(" ").toLowerCase();
       if (!text.includes(query)) return false;
     }
@@ -145,9 +154,7 @@ function renderTabs() {
     button.role = "tab";
     button.setAttribute("aria-selected", String(state.game === tab.id));
     if (tab.id !== "all") {
-      const mark = el("span", "tab__mark");
-      mark.dataset.game = tab.id;
-      button.prepend(mark);
+      button.prepend(gamePicture(tab.id, "tab__mark"));
     }
     button.append(el("span", "tab__count", String(count)));
     button.addEventListener("click", () => {
@@ -178,9 +185,8 @@ function renderChips(boxId, key, allLabel) {
 
 function renderLanguages() {
   const counts = new Map();
-  // A project counts once in each of its groups: Russian and Ukrainian are both the CIS group.
-  for (const server of filtered(["language"])) for (const code of new Set(server.languages.map(languageGroup))) counts.set(code, (counts.get(code) ?? 0) + 1);
-  const mine = preferred.map(languageGroup);
+  for (const server of filtered(["language"])) for (const code of server.languages) counts.set(code, (counts.get(code) ?? 0) + 1);
+  const mine = preferred;
   if (state.language !== "all" && !counts.has(state.language)) state.language = "all";
   // The visitor's own languages come first in the menu, then the rest by name.
   const codes = [...counts.keys()].sort(
@@ -257,16 +263,14 @@ function connectButton(server) {
 /** The languages of a project: a flag each, and the name when there is room for it. */
 function languageList(server) {
   const box = el("div", "languages");
-  const names = server.languages.map((code) => (languageGroup(code) === code ? languageName(code) : `${languageName(languageGroup(code))}, ${languageName(code)}`));
+  const names = server.languages.map(languageName);
   box.title = names.join(", ");
   for (const code of server.languages) {
     const item = el("span", "language");
     const picture = flag(code);
     if (picture) item.append(picture);
     // One or two languages are written out. More are shown as flags with short codes.
-    // The flag shows the country. A language of the CIS group is named by its group.
-    const name = languageName(languageGroup(code));
-    item.append(el("span", "language__name", server.languages.length > 2 ? code.toUpperCase() : name));
+    item.append(el("span", "language__name", server.languages.length > 2 ? code.toUpperCase() : languageName(code)));
     box.append(item);
   }
   box.append(el("span", "visually-hidden", names.join(", ")));
@@ -289,9 +293,7 @@ function row(server) {
   // The game badge has its own color, so a mixed list reads at a glance.
   const game = el("td", "cell-game");
   const gameBox = el("div", "game");
-  const short = GAMES.find((item) => item.id === server.game)?.short ?? "?";
-  const badge = el("span", "game__badge", short);
-  badge.setAttribute("aria-hidden", "true");
+  const badge = gamePicture(server.game, "game__badge");
   const gameText = el("div", "game__text");
   gameText.append(el("span", "game__name", gameName(server.game)), el("span", "game__platform", server.platform));
   gameBox.append(badge, gameText);

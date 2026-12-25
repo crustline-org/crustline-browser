@@ -119,14 +119,12 @@ a:hover { color: #e3b67c; }
 .server__about { font-size: 13px; line-height: 1.4; color: var(--muted); }
 .game { display: flex; align-items: center; gap: 12px; }
 .game__text { display: flex; flex-direction: column; gap: 4px; white-space: nowrap; }
-.tab__mark { width: 10px; height: 10px; border-radius: 3px; background: var(--muted); }
-.tab__mark[data-game="gta-sa"] { background: var(--game-sa); }
-.tab__mark[data-game="gta-v"] { background: var(--game-v); }
-.tab__mark[data-game="gta-vi"] { background: var(--game-vi); }
-.game__badge { flex-shrink: 0; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font: 800 14px var(--mono); color: #151515; background: var(--muted); }
-[data-game="gta-sa"] .game__badge { background: var(--game-sa); }
-[data-game="gta-v"] .game__badge { background: var(--game-v); }
-[data-game="gta-vi"] .game__badge { background: var(--game-vi); }
+.tab__mark { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+
+
+
+.game__badge { flex-shrink: 0; width: 44px; height: 44px; object-fit: cover; display: flex; align-items: center; justify-content: center; border-radius: 8px; font: 800 14px var(--mono); color: #151515; background: var(--muted); }
+img.game__badge { background: transparent; }
 .servers tbody tr > :first-child { box-shadow: inset 3px 0 0 var(--muted); }
 .servers tbody tr[data-game="gta-sa"] > :first-child { box-shadow: inset 3px 0 0 var(--game-sa); }
 .servers tbody tr[data-game="gta-v"] > :first-child { box-shadow: inset 3px 0 0 var(--game-v); }
@@ -204,7 +202,7 @@ a:hover { color: #e3b67c; }
   .servers tbody .cell-uptime { display: none; }
   .language__name { display: none; }
   .languages { gap: 5px; justify-content: flex-end; }
-  .game__badge { width: 30px; height: 30px; font-size: 12px; }
+  .game__badge { width: 34px; height: 34px; font-size: 12px; }
   .server__image { width: 44px; height: 44px; }
   .server { gap: 12px; }
   .server__name, .server__about { overflow-wrap: anywhere; }
