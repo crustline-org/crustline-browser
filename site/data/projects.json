@@ -406,6 +406,240 @@
         "English"
       ],
       "website": "https://gtahub.gg/"
+    },
+    {
+      "id": "listed-ogland-romania",
+      "name": "OGLand Romania",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Romanian"
+      ],
+      "website": "https://ogland.ro/"
+    },
+    {
+      "id": "listed-narco-city",
+      "name": "Narco City",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "German"
+      ],
+      "website": "https://narco.gg/"
+    },
+    {
+      "id": "listed-luv-town",
+      "name": "LUV TOWN",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Freeroam",
+      "tags": [
+        "Thai"
+      ],
+      "website": "https://luv.in.th/"
+    },
+    {
+      "id": "listed-oslorp",
+      "name": "OsloRP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Polish"
+      ],
+      "website": "https://oslorp.ovh/"
+    },
+    {
+      "id": "listed-atlanticrp",
+      "name": "AtlanticRP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Portuguese"
+      ],
+      "website": "https://atlanticrp.net/"
+    },
+    {
+      "id": "listed-onex",
+      "name": "OneX",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Lithuanian"
+      ],
+      "website": "https://onex.lt/"
+    },
+    {
+      "id": "listed-north-roleplay",
+      "name": "North Roleplay",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Portuguese"
+      ],
+      "website": "https://northgroup.gg/"
+    },
+    {
+      "id": "listed-betterside-roleplay",
+      "name": "Betterside Roleplay",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Polish"
+      ],
+      "website": "https://betterside.eu/"
+    },
+    {
+      "id": "listed-prodigy-rp",
+      "name": "Prodigy RP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "English"
+      ],
+      "website": "https://prodigyrp.net/"
+    },
+    {
+      "id": "listed-imperio-rp",
+      "name": "Imperio RP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Spanish"
+      ],
+      "website": "https://imperiorp.net/"
+    },
+    {
+      "id": "listed-metropole-rp",
+      "name": "Metrópole RP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Portuguese"
+      ],
+      "website": "https://metropole.gg/"
+    },
+    {
+      "id": "listed-private-city",
+      "name": "Private City",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Thai"
+      ],
+      "website": "https://privaterp.city/"
+    },
+    {
+      "id": "listed-plf-pvp",
+      "name": "PLF PVP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "PvP",
+      "tags": [
+        "Portuguese"
+      ],
+      "website": "https://proleague.com.br/"
+    },
+    {
+      "id": "listed-strike-pvp",
+      "name": "Strike PVP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "PvP",
+      "tags": [
+        "Portuguese"
+      ],
+      "website": "https://strikepvp.com/"
+    },
+    {
+      "id": "listed-shootgg",
+      "name": "ShootGG",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "PvP",
+      "tags": [
+        "Polish"
+      ],
+      "website": "https://shootgg.net/"
+    },
+    {
+      "id": "listed-fenixzone",
+      "name": "FenixZone",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Spanish",
+        "Portuguese"
+      ],
+      "website": "https://fenixzone.com/"
+    },
+    {
+      "id": "listed-samp-rp-ru",
+      "name": "Samp-Rp.Ru",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://samp-rp.ru/"
+    },
+    {
+      "id": "listed-gambit-role-play",
+      "name": "Gambit Role Play",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://gambit-rp.com/"
+    },
+    {
+      "id": "listed-brasil-roleplay",
+      "name": "Brasil Roleplay",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Portuguese",
+        "mobile"
+      ],
+      "website": "https://brasilroleplaysamp.com/"
+    },
+    {
+      "id": "listed-arsacia-game",
+      "name": "ArSaCiA Game",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Persian",
+        "English"
+      ],
+      "website": "https://agsa.arsacia.ir/"
+    },
+    {
+      "id": "listed-unique-rpg",
+      "name": "Unique RPG",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Turkish"
+      ],
+      "website": "https://uniquerpg.com/"
     }
   ]
 }
