@@ -4,3 +4,4 @@ collector/state.json
 site/data/servers.json
 *.partial
 site/data/online.json
+out/

@@ -11,7 +11,9 @@
         "English",
         "voice"
       ],
-      "website": "https://www.nopixel.net/"
+      "website": "https://www.nopixel.net/",
+      "image": "assets/projects/listed-nopixel.png",
+      "image_source": "https://www.nopixel.net/favicon.svg"
     },
     {
       "id": "listed-gta-world",
@@ -35,7 +37,9 @@
         "English",
         "voice"
       ],
-      "website": "https://eclipse-rp.net/"
+      "website": "https://eclipse-rp.net/",
+      "image": "assets/projects/listed-eclipse-roleplay.png",
+      "image_source": "https://eclipse-rp.net/apple-touch-icon.png"
     },
     {
       "id": "listed-grand-rp",
@@ -58,7 +62,9 @@
         "Russian",
         "own launcher"
       ],
-      "website": "https://majestic-rp.ru/"
+      "website": "https://majestic-rp.ru/",
+      "image": "assets/projects/listed-majestic-rp.png",
+      "image_source": "https://majestic-rp.ru/apple-touch-icon.png"
     },
     {
       "id": "listed-gta5rp",
@@ -69,7 +75,9 @@
       "tags": [
         "Russian"
       ],
-      "website": "https://gta5rp.com/"
+      "website": "https://gta5rp.com/",
+      "image": "assets/projects/listed-gta5rp.png",
+      "image_source": "https://gta5rp.com/favicon/apple-icon-57x57.png"
     },
     {
       "id": "listed-luckyv",
@@ -91,7 +99,9 @@
       "tags": [
         "German"
       ],
-      "website": "https://www.gvmp.de/"
+      "website": "https://www.gvmp.de/",
+      "image": "assets/projects/listed-gvmp.png",
+      "image_source": "https://gvmp.de/favicon.ico"
     },
     {
       "id": "listed-department-of-justice-roleplay",
@@ -114,7 +124,9 @@
         "English",
         "whitelist"
       ],
-      "website": "https://newdayrp.com/"
+      "website": "https://newdayrp.com/",
+      "image": "assets/projects/listed-new-day-rp.png",
+      "image_source": "https://newdayrp.com/styles/uix_dark/images/NDRP_Favicon.png"
     },
     {
       "id": "listed-echo-roleplay",
@@ -125,7 +137,9 @@
       "tags": [
         "English"
       ],
-      "website": "https://echorp.net/"
+      "website": "https://echorp.net/",
+      "image": "assets/projects/listed-echo-roleplay.png",
+      "image_source": "https://echorp.net/apple-icon.png?apple-icon.980655ba.png"
     },
     {
       "id": "listed-advance-roleplay",
@@ -146,7 +160,9 @@
           "185.169.134.238:7777",
           "185.169.134.239:7777"
         ]
-      }
+      },
+      "image": "assets/projects/listed-advance-roleplay.png",
+      "image_source": "https://adv-rp.com/static/images/favicon.c36aecefffe2.png"
     },
     {
       "id": "listed-red-county-roleplay",
@@ -174,7 +190,9 @@
         "addresses": [
           "5.39.202.194:7777"
         ]
-      }
+      },
+      "image": "assets/projects/listed-italy-mafia-roleplay.png",
+      "image_source": "https://sa-mp.im/assets/favicon/apple-touch-icon.png"
     },
     {
       "id": "listed-lawless-roleplay",
@@ -191,7 +209,9 @@
         "addresses": [
           "217.182.36.95:7777"
         ]
-      }
+      },
+      "image": "assets/projects/listed-lawless-roleplay.png",
+      "image_source": "https://www.lawlessrp.com/images/website/PWA192.png"
     },
     {
       "id": "listed-crazybob-s-cops-and-robbers",
@@ -202,7 +222,9 @@
       "tags": [
         "English"
       ],
-      "website": "https://www.crazybobs.net/"
+      "website": "https://www.crazybobs.net/",
+      "image": "assets/projects/listed-crazybob-s-cops-and-robbers.png",
+      "image_source": "https://www.crazybobs.net/website/themes/arthemia/favicon.ico"
     },
     {
       "id": "listed-united-islands-freeroam",
@@ -219,7 +241,9 @@
         "addresses": [
           "94.23.145.137:7776"
         ]
-      }
+      },
+      "image": "assets/projects/listed-united-islands-freeroam.png",
+      "image_source": "https://uifserver.net/favicon.ico"
     },
     {
       "id": "listed-convoy-trucking",
@@ -236,7 +260,9 @@
         "addresses": [
           "51.254.130.14:7777"
         ]
-      }
+      },
+      "image": "assets/projects/listed-convoy-trucking.png",
+      "image_source": "https://convoytrucking.net/static/images/favicon.png"
     },
     {
       "id": "listed-cit",
@@ -259,7 +285,9 @@
       "tags": [
         "English"
       ],
-      "website": "https://saesrpg.uk/"
+      "website": "https://saesrpg.uk/",
+      "image": "assets/projects/listed-saes-rpg.png",
+      "image_source": "https://saesrpg.uk/uploads/monthly_2023_01/EMBrcRH.png"
     },
     {
       "id": "listed-next-rp",
@@ -372,7 +400,9 @@
         "addresses": [
           "188.212.101.20:7777"
         ]
-      }
+      },
+      "image": "assets/projects/listed-b-zone-rpg.png",
+      "image_source": "https://forum.b-zone.ro/favicon.ico"
     },
     {
       "id": "listed-bugged-ro",
@@ -435,7 +465,9 @@
       "tags": [
         "Russian"
       ],
-      "website": "https://rmrp.ru/"
+      "website": "https://rmrp.ru/",
+      "image": "assets/projects/listed-rmrp.png",
+      "image_source": "https://rmrp.ru/favicon.ico"
     },
     {
       "id": "listed-redage",
@@ -457,7 +489,9 @@
       "tags": [
         "Ukrainian"
       ],
-      "website": "https://qnt5.fun/"
+      "website": "https://qnt5.fun/",
+      "image": "assets/projects/listed-quant-rp.png",
+      "image_source": "https://quant5.com.ua/assets/files/apple-touch-icon.png"
     },
     {
       "id": "listed-gtahub",
@@ -469,7 +503,9 @@
         "Spanish",
         "English"
       ],
-      "website": "https://gtahub.gg/"
+      "website": "https://gtahub.gg/",
+      "image": "assets/projects/listed-gtahub.png",
+      "image_source": "https://gtahub.gg/images/favicon/apple-icon-180x180.png"
     },
     {
       "id": "listed-ogland-romania",
@@ -568,7 +604,9 @@
       "tags": [
         "English"
       ],
-      "website": "https://prodigyrp.net/"
+      "website": "https://prodigyrp.net/",
+      "image": "assets/projects/listed-prodigy-rp.png",
+      "image_source": "https://prodigyrp.net/icon.ico"
     },
     {
       "id": "listed-imperio-rp",
@@ -579,7 +617,9 @@
       "tags": [
         "Spanish"
       ],
-      "website": "https://imperiorp.net/"
+      "website": "https://imperiorp.net/",
+      "image": "assets/projects/listed-imperio-rp.png",
+      "image_source": "https://imperiorp.net/img/imperio-logo.png"
     },
     {
       "id": "listed-metropole-rp",
@@ -590,7 +630,9 @@
       "tags": [
         "Portuguese"
       ],
-      "website": "https://metropole.gg/"
+      "website": "https://metropole.gg/",
+      "image": "assets/projects/listed-metropole-rp.png",
+      "image_source": "https://metropole.gg/favicon.svg"
     },
     {
       "id": "listed-private-city",
@@ -634,7 +676,9 @@
       "tags": [
         "Polish"
       ],
-      "website": "https://shootgg.net/"
+      "website": "https://shootgg.net/",
+      "image": "assets/projects/listed-shootgg.png",
+      "image_source": "https://shootgg.net/icon.png?09ee95948eafe130"
     },
     {
       "id": "listed-fenixzone",
@@ -680,7 +724,9 @@
         "addresses": [
           "85.234.65.36:7777"
         ]
-      }
+      },
+      "image": "assets/projects/listed-gambit-role-play.png",
+      "image_source": "https://gambit-rp.com/favicon.ico"
     },
     {
       "id": "listed-brasil-roleplay",
@@ -692,7 +738,9 @@
         "Portuguese",
         "mobile"
       ],
-      "website": "https://brasilroleplaysamp.com/"
+      "website": "https://brasilroleplaysamp.com/",
+      "image": "assets/projects/listed-brasil-roleplay.png",
+      "image_source": "https://brasilroleplaysamp.com/favicon.ico"
     },
     {
       "id": "listed-arsacia-game",
@@ -704,7 +752,9 @@
         "Persian",
         "English"
       ],
-      "website": "https://agsa.arsacia.ir/"
+      "website": "https://agsa.arsacia.ir/",
+      "image": "assets/projects/listed-arsacia-game.png",
+      "image_source": "https://sa.arsacia.ir/apple-icon.png"
     },
     {
       "id": "listed-unique-rpg",
@@ -727,7 +777,9 @@
         "English",
         "built on GTA San Andreas"
       ],
-      "website": "https://grnd.gg/"
+      "website": "https://grnd.gg/",
+      "image": "assets/projects/listed-grand-mobile.png",
+      "image_source": "https://grnd.gg/images/preview.jpg?v=5"
     }
   ]
 }
