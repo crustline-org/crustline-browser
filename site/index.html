@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenTrack: GTA multiplayer servers</title>
-  <meta name="description" content="A list of GTA multiplayer servers for GTA San Andreas, GTA V and GTA VI, with links to the official site of each project.">
+  <meta name="description" content="GTA multiplayer servers for GTA San Andreas, GTA V and GTA VI by players online, with links to the official site of each project.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -12,6 +12,8 @@
   <script type="module" src="assets/app.js?v=dev"></script>
 </head>
 <body>
+  <!-- The texts below are the English originals. assets/app.js replaces every
+       element that carries data-i18n with the text in the visitor's language. -->
   <header class="top">
     <div class="wrap top__row">
       <a class="brand" href="./">
@@ -19,78 +21,87 @@
         <span class="brand__name" data-site-name>OpenTrack</span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a class="nav__link is-current" href="#servers">Servers</a>
-        <a class="nav__link" href="#owners">For owners</a>
+        <a class="nav__link is-current" href="#servers" data-i18n="nav_servers">Servers</a>
+        <a class="nav__link" href="#owners" data-i18n="nav_owners">For owners</a>
       </nav>
-      <a class="button button--outline" href="#owners">Add your server</a>
+      <label class="visually-hidden" for="locale" data-i18n="language_switch">Interface language</label>
+      <select class="select select--quiet" id="locale"></select>
+      <a class="button button--outline" href="#owners" data-i18n="add_server">Add your server</a>
     </div>
   </header>
 
   <main>
     <section class="wrap hero">
       <div class="hero__text">
-        <p class="eyebrow"><span class="eyebrow__dot"></span>GTA multiplayer</p>
-        <h1>Find a GTA server <em>worth joining.</em></h1>
-        <p class="lead">Projects for GTA San Andreas, GTA V and GTA VI, by players online. Pick a game, a platform and a mode, then go to the project.</p>
+        <p class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="eyebrow">GTA multiplayer</span></p>
+        <h1><span data-i18n="h1_a">Find a GTA server</span> <em data-i18n="h1_b">worth joining.</em></h1>
+        <p class="lead" data-i18n="lead">Projects for GTA San Andreas, GTA V and GTA VI, by players online. Pick a game, a platform and a language, then go to the project.</p>
         <form class="search" role="search" id="search-form">
-          <label class="visually-hidden" for="search">Search servers</label>
-          <input id="search" type="search" name="q" placeholder="Search by server name or tag" autocomplete="off">
-          <button class="button button--solid" type="submit">Search</button>
+          <label class="visually-hidden" for="search" data-i18n="search_label">Search servers</label>
+          <input id="search" type="search" name="q" placeholder="Search by name, language or tag" data-i18n-placeholder="search_placeholder" autocomplete="off">
+          <button class="button button--solid" type="submit" data-i18n="search_button">Search</button>
         </form>
       </div>
       <div class="panel stats" aria-live="polite">
         <div class="stats__row">
-          <div class="stat stat--big players-only"><span class="label">Players online</span><span class="stat__value" id="stat-players">–</span></div>
+          <div class="stat stat--big players-only"><span class="label" data-i18n="stat_players">Players online</span><span class="stat__value" id="stat-players">–</span></div>
           <div class="stat" id="stat-servers-box"><span class="label" id="stat-servers-label">Servers</span><span class="stat__value" id="stat-servers">–</span></div>
-          <div class="stat players-only"><span class="label">Peak, 24 h</span><span class="stat__value" id="stat-peak">–</span></div>
+          <div class="stat players-only"><span class="label" data-i18n="stat_peak">Peak, 24 h</span><span class="stat__value" id="stat-peak">–</span></div>
           <div class="stat directory-only"><span class="label">GTA V</span><span class="stat__value" id="stat-gta-v">–</span></div>
           <div class="stat directory-only"><span class="label">GTA San Andreas</span><span class="stat__value" id="stat-gta-sa">–</span></div>
         </div>
         <div id="chart-box" class="players-only">
-        <svg id="chart" class="chart" role="img" aria-label="Players online over the last 24 hours" viewBox="0 0 520 150" preserveAspectRatio="none"></svg>
-        <div class="chart__axis"><span id="axis-start">24 h ago</span><span id="axis-middle">12 h ago</span><span>now</span></div>
+          <svg id="chart" class="chart" role="img" aria-label="Players online over the last 24 hours" data-i18n-aria="chart_label" viewBox="0 0 520 150" preserveAspectRatio="none"></svg>
+          <div class="chart__axis"><span id="axis-start"></span><span id="axis-middle"></span><span data-i18n="now">now</span></div>
         </div>
-        <p class="stats__note directory-only">Every project here has its own site, and the button in its row leads there.</p>
+        <p class="stats__note directory-only" data-i18n="stats_note">Every project here has its own site, and the button in its row leads there.</p>
       </div>
     </section>
 
     <section class="wrap list" id="servers">
-      <div class="tabs" role="tablist" aria-label="Game" id="game-tabs"></div>
+      <div class="tabs" role="tablist" aria-label="Game" data-i18n-aria="games_label" id="game-tabs"></div>
       <div class="filters">
-        <div class="filter" id="platform-filter"><span class="label">Platform</span></div>
-        <div class="filter" id="mode-filter"><span class="label">Mode</span></div>
+        <div class="filter" id="platform-filter"><span class="label" data-i18n="filter_platform">Platform</span></div>
+        <div class="filter" id="mode-filter"><span class="label" data-i18n="filter_mode">Mode</span></div>
+      </div>
+      <div class="filters">
+        <div class="filter"><label class="label" for="language" data-i18n="filter_language">Language</label><select class="select" id="language"></select></div>
+        <div class="filter"><label class="label" for="sort" data-i18n="sort_label">Sort</label><select class="select" id="sort"></select></div>
       </div>
       <div class="table-box">
         <table class="servers">
           <thead>
             <tr>
-              <th scope="col">Server</th>
-              <th scope="col">Game</th>
-              <th scope="col">Mode</th>
-              <th scope="col" class="cell-players">Players</th>
-              <th scope="col" class="num cell-uptime">Uptime</th>
-              <th scope="col"><span class="visually-hidden">Connect or open the site</span></th>
+              <th scope="col" data-i18n="th_server">Server</th>
+              <th scope="col" data-i18n="th_game">Game</th>
+              <th scope="col" data-i18n="th_mode">Mode</th>
+              <th scope="col" class="cell-players" data-i18n="th_players">Players</th>
+              <th scope="col" class="num cell-uptime" data-i18n="th_uptime">Uptime</th>
+              <th scope="col"><span class="visually-hidden" data-i18n="th_action">Connect or open the site</span></th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
-        <p class="empty" id="empty" hidden>No servers match these filters right now.</p>
+        <div class="empty" id="empty" hidden>
+          <p data-i18n="empty">No servers match these filters right now.</p>
+          <button class="button button--outline" type="button" id="reset" data-i18n="reset">Reset filters</button>
+        </div>
       </div>
-      <p class="note" id="status">Loading servers…</p>
+      <p class="note" id="status" data-i18n="loading">Loading servers…</p>
     </section>
 
     <section class="wrap owners" id="owners">
       <div class="panel">
-        <h2>Run a server?</h2>
-        <p>Listing is free. Your server stays yours and can appear on other hubs too. Instructions for owners will be published here.</p>
+        <h2 data-i18n="owners_title">Run a server?</h2>
+        <p data-i18n="owners_text">Listing is free. Your server stays yours and can appear on other hubs too. Instructions for owners will be published here.</p>
       </div>
     </section>
   </main>
 
   <footer class="foot">
     <div class="wrap foot__row">
-      <span>An independent hub on the open Crustline network. Not affiliated with the makers of the game or of the multiplayer platforms.</span>
-      <span>Listed projects are independent. OpenTrack does not run them and is not connected to them. Names and logos belong to their projects.</span>
+      <span data-i18n="foot_a">An independent hub on the open Crustline network. Not affiliated with the makers of the game or of the multiplayer platforms.</span>
+      <span data-i18n="foot_b">Listed projects are independent. OpenTrack does not run them and is not connected to them. Names and logos belong to their projects.</span>
     </div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

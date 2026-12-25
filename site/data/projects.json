@@ -7,8 +7,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
+      "languages": [
+        "en"
+      ],
       "tags": [
-        "English",
         "voice"
       ],
       "website": "https://www.nopixel.net/",
@@ -28,8 +30,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
+      "languages": [
+        "en"
+      ],
       "tags": [
-        "English",
         "text"
       ],
       "website": "https://global.gta.world/"
@@ -40,8 +44,10 @@
       "game": "gta-v",
       "platform": "RAGE MP",
       "mode": "Roleplay",
+      "languages": [
+        "en"
+      ],
       "tags": [
-        "English",
         "voice"
       ],
       "website": "https://eclipse-rp.net/",
@@ -54,9 +60,14 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Several languages"
+      "languages": [
+        "en",
+        "de",
+        "fr",
+        "sr",
+        "ja"
       ],
+      "tags": [],
       "website": "https://gta5grand.com/",
       "online": {
         "source": "fivem",
@@ -81,8 +92,10 @@
       "game": "gta-v",
       "platform": "RAGE MP",
       "mode": "Roleplay",
+      "languages": [
+        "ru"
+      ],
       "tags": [
-        "Russian",
         "own launcher"
       ],
       "website": "https://majestic-rp.ru/",
@@ -95,9 +108,10 @@
       "game": "gta-v",
       "platform": "RAGE MP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://gta5rp.com/",
       "image": "assets/projects/listed-gta5rp.png",
       "image_source": "https://gta5rp.com/favicon/apple-icon-57x57.png"
@@ -108,9 +122,10 @@
       "game": "gta-v",
       "platform": "alt:V",
       "mode": "Roleplay",
-      "tags": [
-        "German"
+      "languages": [
+        "de"
       ],
+      "tags": [],
       "website": "https://www.luckyv.de/"
     },
     {
@@ -119,9 +134,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "German"
+      "languages": [
+        "de"
       ],
+      "tags": [],
       "website": "https://www.gvmp.de/",
       "image": "assets/projects/listed-gvmp.png",
       "image_source": "https://gvmp.de/favicon.ico"
@@ -132,9 +148,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://www.dojrp.com/"
     },
     {
@@ -143,8 +160,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
+      "languages": [
+        "en"
+      ],
       "tags": [
-        "English",
         "whitelist"
       ],
       "website": "https://newdayrp.com/",
@@ -157,9 +176,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://echorp.net/",
       "image": "assets/projects/listed-echo-roleplay.png",
       "image_source": "https://echorp.net/apple-icon.png?apple-icon.980655ba.png"
@@ -170,9 +190,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://adv-rp.com/",
       "online": {
         "source": "open.mp",
@@ -193,9 +214,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://redcountyrp.com/"
     },
     {
@@ -204,9 +226,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://sa-mp.im/",
       "online": {
         "source": "open.mp",
@@ -223,9 +246,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://lawlessrp.com/",
       "online": {
         "source": "open.mp",
@@ -242,9 +266,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Cops and robbers",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://www.crazybobs.net/",
       "image": "assets/projects/listed-crazybob-s-cops-and-robbers.png",
       "image_source": "https://www.crazybobs.net/website/themes/arthemia/favicon.ico"
@@ -255,9 +280,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Freeroam",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://uifserver.net/",
       "online": {
         "source": "open.mp",
@@ -274,9 +300,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Trucking",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://convoytrucking.net/",
       "online": {
         "source": "open.mp",
@@ -293,8 +320,10 @@
       "game": "gta-sa",
       "platform": "MTA",
       "mode": "RPG",
+      "languages": [
+        "en"
+      ],
       "tags": [
-        "English",
         "cops and criminals"
       ],
       "website": "https://cit.gg/",
@@ -312,9 +341,10 @@
       "game": "gta-sa",
       "platform": "MTA",
       "mode": "RPG",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://saesrpg.uk/",
       "image": "assets/projects/listed-saes-rpg.png",
       "image_source": "https://saesrpg.uk/uploads/monthly_2023_01/EMBrcRH.png",
@@ -331,9 +361,10 @@
       "game": "gta-sa",
       "platform": "MTA",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://nextrp.ru/"
     },
     {
@@ -342,9 +373,10 @@
       "game": "gta-sa",
       "platform": "MTA",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://gtaprovince.ru/",
       "online": {
         "source": "mta",
@@ -365,9 +397,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://arizona-rp.com/"
     },
     {
@@ -376,9 +409,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://evolve-rp.ru/",
       "online": {
         "source": "open.mp",
@@ -393,9 +427,10 @@
       "game": "gta-sa",
       "platform": "CRMP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://rodina-rp.com/"
     },
     {
@@ -404,9 +439,10 @@
       "game": "gta-sa",
       "platform": "CRMP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://radmir.online/"
     },
     {
@@ -415,9 +451,10 @@
       "game": "gta-sa",
       "platform": "CRMP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://amazing-online.com/"
     },
     {
@@ -426,8 +463,10 @@
       "game": "gta-sa",
       "platform": "Mobile",
       "mode": "Roleplay",
+      "languages": [
+        "ru"
+      ],
       "tags": [
-        "Russian",
         "built on GTA San Andreas"
       ],
       "website": "https://blackrussia.online/"
@@ -438,10 +477,11 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Romanian",
-        "English"
+      "languages": [
+        "ro",
+        "en"
       ],
+      "tags": [],
       "website": "https://b-zone.ro/",
       "online": {
         "source": "open.mp",
@@ -458,9 +498,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "RPG",
-      "tags": [
-        "Romanian"
+      "languages": [
+        "ro"
       ],
+      "tags": [],
       "website": "https://bugged.ro/",
       "online": {
         "source": "open.mp",
@@ -475,10 +516,11 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Freeroam",
-      "tags": [
-        "Czech",
-        "English"
+      "languages": [
+        "cs",
+        "en"
       ],
+      "tags": [],
       "website": "https://gta-mp.cz/",
       "online": {
         "source": "open.mp",
@@ -499,9 +541,10 @@
       "game": "gta-sa",
       "platform": "MTA",
       "mode": "Racing",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://ffs.gg/",
       "online": {
         "source": "mta",
@@ -516,9 +559,10 @@
       "game": "gta-v",
       "platform": "RAGE MP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://rmrp.ru/",
       "image": "assets/projects/listed-rmrp.png",
       "image_source": "https://rmrp.ru/favicon.ico"
@@ -529,9 +573,10 @@
       "game": "gta-v",
       "platform": "RAGE MP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://redage.net/"
     },
     {
@@ -540,9 +585,10 @@
       "game": "gta-v",
       "platform": "RAGE MP",
       "mode": "Roleplay",
-      "tags": [
-        "Ukrainian"
+      "languages": [
+        "uk"
       ],
+      "tags": [],
       "website": "https://qnt5.fun/",
       "image": "assets/projects/listed-quant-rp.png",
       "image_source": "https://quant5.com.ua/assets/files/apple-touch-icon.png"
@@ -553,10 +599,11 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Spanish",
-        "English"
+      "languages": [
+        "es",
+        "en"
       ],
+      "tags": [],
       "website": "https://gtahub.gg/",
       "image": "assets/projects/listed-gtahub.png",
       "image_source": "https://gtahub.gg/images/favicon/apple-icon-180x180.png",
@@ -575,9 +622,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Romanian"
+      "languages": [
+        "ro"
       ],
+      "tags": [],
       "website": "https://ogland.ro/",
       "online": {
         "source": "fivem",
@@ -593,9 +641,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "German"
+      "languages": [
+        "de"
       ],
+      "tags": [],
       "website": "https://narco.gg/",
       "online": {
         "source": "fivem",
@@ -612,9 +661,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Freeroam",
-      "tags": [
-        "Thai"
+      "languages": [
+        "th"
       ],
+      "tags": [],
       "website": "https://luv.in.th/"
     },
     {
@@ -623,9 +673,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Polish"
+      "languages": [
+        "pl"
       ],
+      "tags": [],
       "website": "https://oslorp.ovh/",
       "online": {
         "source": "fivem",
@@ -641,9 +692,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Portuguese"
+      "languages": [
+        "pt"
       ],
+      "tags": [],
       "website": "https://atlanticrp.net/",
       "online": {
         "source": "fivem",
@@ -659,9 +711,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Lithuanian"
+      "languages": [
+        "lt"
       ],
+      "tags": [],
       "website": "https://onex.lt/",
       "online": {
         "source": "fivem",
@@ -677,9 +730,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Portuguese"
+      "languages": [
+        "pt"
       ],
+      "tags": [],
       "website": "https://northgroup.gg/",
       "online": {
         "source": "fivem",
@@ -695,9 +749,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Polish"
+      "languages": [
+        "pl"
       ],
+      "tags": [],
       "website": "https://betterside.eu/",
       "online": {
         "source": "fivem",
@@ -713,9 +768,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "English"
+      "languages": [
+        "en"
       ],
+      "tags": [],
       "website": "https://prodigyrp.net/",
       "image": "assets/projects/listed-prodigy-rp.png",
       "image_source": "https://prodigyrp.net/icon.ico",
@@ -733,9 +789,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Spanish"
+      "languages": [
+        "es"
       ],
+      "tags": [],
       "website": "https://imperiorp.net/",
       "image": "assets/projects/listed-imperio-rp.png",
       "image_source": "https://imperiorp.net/img/imperio-logo.png",
@@ -753,9 +810,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Portuguese"
+      "languages": [
+        "pt"
       ],
+      "tags": [],
       "website": "https://metropole.gg/",
       "image": "assets/projects/listed-metropole-rp.png",
       "image_source": "https://metropole.gg/favicon.svg",
@@ -773,9 +831,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "Roleplay",
-      "tags": [
-        "Thai"
+      "languages": [
+        "th"
       ],
+      "tags": [],
       "website": "https://privaterp.city/"
     },
     {
@@ -784,9 +843,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "PvP",
-      "tags": [
-        "Portuguese"
+      "languages": [
+        "pt"
       ],
+      "tags": [],
       "website": "https://proleague.com.br/",
       "online": {
         "source": "fivem",
@@ -802,9 +862,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "PvP",
-      "tags": [
-        "Portuguese"
+      "languages": [
+        "pt"
       ],
+      "tags": [],
       "website": "https://strikepvp.com/",
       "online": {
         "source": "fivem",
@@ -820,9 +881,10 @@
       "game": "gta-v",
       "platform": "FiveM",
       "mode": "PvP",
-      "tags": [
-        "Polish"
+      "languages": [
+        "pl"
       ],
+      "tags": [],
       "website": "https://shootgg.net/",
       "image": "assets/projects/listed-shootgg.png",
       "image_source": "https://shootgg.net/icon.png?09ee95948eafe130",
@@ -840,10 +902,11 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Spanish",
-        "Portuguese"
+      "languages": [
+        "es",
+        "pt"
       ],
+      "tags": [],
       "website": "https://fenixzone.com/"
     },
     {
@@ -852,9 +915,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://samp-rp.ru/",
       "online": {
         "source": "open.mp",
@@ -869,9 +933,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Russian"
+      "languages": [
+        "ru"
       ],
+      "tags": [],
       "website": "https://gambit-rp.com/",
       "online": {
         "source": "open.mp",
@@ -888,8 +953,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
+      "languages": [
+        "pt"
+      ],
       "tags": [
-        "Portuguese",
         "mobile"
       ],
       "website": "https://brasilroleplaysamp.com/",
@@ -902,10 +969,11 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Persian",
-        "English"
+      "languages": [
+        "fa",
+        "en"
       ],
+      "tags": [],
       "website": "https://agsa.arsacia.ir/",
       "image": "assets/projects/listed-arsacia-game.png",
       "image_source": "https://sa.arsacia.ir/apple-icon.png"
@@ -916,9 +984,10 @@
       "game": "gta-sa",
       "platform": "SA-MP",
       "mode": "Roleplay",
-      "tags": [
-        "Turkish"
+      "languages": [
+        "tr"
       ],
+      "tags": [],
       "website": "https://uniquerpg.com/"
     },
     {
@@ -927,8 +996,10 @@
       "game": "gta-sa",
       "platform": "Mobile",
       "mode": "Roleplay",
+      "languages": [
+        "en"
+      ],
       "tags": [
-        "English",
         "built on GTA San Andreas"
       ],
       "website": "https://grnd.gg/",

@@ -27,6 +27,15 @@ Then open <http://localhost:8080>.
 - Turns each table row into a card on a phone.
 - Reloads the data every minute.
 
+## Languages
+
+The interface is translated in `site/assets/i18n.js`. English is the base, and a text missing in another language falls back to it. To add a language, add one more block with the same keys.
+
+- The interface language comes from the browser's language list. The switch in the header overrides it, and the choice is remembered in the browser.
+- With the default sorting, projects in the visitor's languages come first, English ones second and the rest after them, each group by players online. A visitor whose browser language is Dutch, Swedish, Danish, Norwegian, Finnish or another one from a country where English is widely spoken sees English projects in the first group as well.
+- The language filter and the sorting menu sit above the table. Search matches language names too.
+- Nothing about the visitor is sent anywhere for this. Only the browser's own settings are read.
+
 ## Data
 
 `site/index.html` names the data source in `data-api` on the `<html>` element. The response is one JSON object:
@@ -56,7 +65,7 @@ Each server has:
 
 `site/data/projects.json` holds projects that are not on the network. OpenTrack does not run them and is not connected to them, and the page says so. A listed project shows no player count and no uptime, because nobody measures them here.
 
-Each entry has `id`, `name`, `game` (`gta-sa`, `gta-v` or `gta-vi`), `platform`, `mode`, `tags` and `website`. To add a project:
+Each entry has `id`, `name`, `game` (`gta-sa`, `gta-v` or `gta-vi`), `platform`, `mode`, `languages` (two-letter codes such as `en` or `ru`, the languages the project is played in), `tags` and `website`. To add a project:
 
 1. Open its site and make sure that it is the project's own official site, that it works, and that the project is still running. When the site cannot be read by a program, confirm its address from an independent source that names it, such as a server catalog or the project's official social page.
 2. Take the platform and the mode from what the site says.
