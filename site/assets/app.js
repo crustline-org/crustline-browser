@@ -423,10 +423,9 @@ async function load() {
   const online = onlineResult.value ?? {};
   const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...server, listed: false }));
   const everyListed = (directory.projects ?? []).map((project) => ({ ...project, listed: true, players: online.counts?.[project.id]?.players }));
-  // Only projects with a known number of players are shown. Should no number
-  // be known at all, the whole directory is shown instead of an empty page.
-  const withNumber = everyListed.filter(hasNumber);
-  const listed = withNumber.length ? withNumber : everyListed;
+  // Every listed project is shown. One without a public number of players
+  // comes after those with one and shows no number.
+  const listed = everyListed;
   state.servers = [...live, ...listed];
   state.loaded = { data, directory, online, live, listed };
   renderAll();
