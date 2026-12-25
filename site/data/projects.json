@@ -52,10 +52,11 @@
       "id": "listed-majestic-rp",
       "name": "Majestic RP",
       "game": "gta-v",
-      "platform": "Own launcher",
+      "platform": "RAGE MP",
       "mode": "Roleplay",
       "tags": [
-        "Russian"
+        "Russian",
+        "own launcher"
       ],
       "website": "https://majestic-rp.ru/"
     },
@@ -247,6 +248,164 @@
         "Russian"
       ],
       "website": "https://gtaprovince.ru/"
+    },
+    {
+      "id": "listed-arizona-rp",
+      "name": "Arizona RP",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://arizona-rp.com/"
+    },
+    {
+      "id": "listed-evolve-rp",
+      "name": "Evolve RP",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://evolve-rp.ru/"
+    },
+    {
+      "id": "listed-rodina-rp",
+      "name": "Rodina RP",
+      "game": "gta-sa",
+      "platform": "CRMP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://rodina-rp.com/"
+    },
+    {
+      "id": "listed-radmir-rp",
+      "name": "Radmir RP",
+      "game": "gta-sa",
+      "platform": "CRMP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://radmir.online/"
+    },
+    {
+      "id": "listed-amazing-online",
+      "name": "Amazing Online",
+      "game": "gta-sa",
+      "platform": "CRMP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://amazing-online.com/"
+    },
+    {
+      "id": "listed-black-russia",
+      "name": "Black Russia",
+      "game": "gta-sa",
+      "platform": "CRMP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian",
+        "mobile"
+      ],
+      "website": "https://blackrussia.online/"
+    },
+    {
+      "id": "listed-b-zone-rpg",
+      "name": "B-Zone RPG",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Romanian",
+        "English"
+      ],
+      "website": "https://b-zone.ro/"
+    },
+    {
+      "id": "listed-bugged-ro",
+      "name": "Bugged.ro",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "RPG",
+      "tags": [
+        "Romanian"
+      ],
+      "website": "https://bugged.ro/"
+    },
+    {
+      "id": "listed-welcome-to-los-santos",
+      "name": "Welcome to Los Santos",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Freeroam",
+      "tags": [
+        "Czech",
+        "English"
+      ],
+      "website": "https://gta-mp.cz/"
+    },
+    {
+      "id": "listed-ffs-gaming",
+      "name": "FFS Gaming",
+      "game": "gta-sa",
+      "platform": "MTA",
+      "mode": "Racing",
+      "tags": [
+        "English"
+      ],
+      "website": "https://ffs.gg/"
+    },
+    {
+      "id": "listed-rmrp",
+      "name": "RMRP",
+      "game": "gta-v",
+      "platform": "RAGE MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://rmrp.ru/"
+    },
+    {
+      "id": "listed-redage",
+      "name": "RedAge",
+      "game": "gta-v",
+      "platform": "RAGE MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://redage.net/"
+    },
+    {
+      "id": "listed-quant-rp",
+      "name": "Quant RP",
+      "game": "gta-v",
+      "platform": "RAGE MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Ukrainian"
+      ],
+      "website": "https://qnt5.fun/"
+    },
+    {
+      "id": "listed-gtahub",
+      "name": "GTAHUB",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Spanish",
+        "English"
+      ],
+      "website": "https://gtahub.gg/"
     }
   ]
 }
