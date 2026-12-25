@@ -80,7 +80,7 @@ a:hover { color: #e3b67c; }
 .list { display: flex; flex-direction: column; gap: 20px; padding-bottom: 48px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0 8px; border-bottom: 1px solid var(--line); }
 .tab { transition: color 0.15s; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font: 600 17px var(--sans); cursor: pointer; }
-.tab[aria-selected="true"] { color: var(--text); font-weight: 800; border-bottom-color: var(--accent); }
+.tab[aria-pressed="true"] { color: var(--text); font-weight: 800; border-bottom-color: var(--accent); }
 .tab__count { font-family: var(--mono); font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 6px; background: var(--line); color: var(--text); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .toolbar__menus { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-left: auto; }

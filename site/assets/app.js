@@ -144,22 +144,20 @@ function filtered(skip = []) {
 }
 
 function renderTabs() {
+  // No game is chosen at first, and every game is shown. A game button
+  // narrows the list to that game, and a second press shows all again.
   const box = $("game-tabs");
   box.replaceChildren();
-  const tabs = [{ id: "all", name: t("all_games") }, ...GAMES];
-  for (const tab of tabs) {
-    const count = state.servers.filter((server) => tab.id === "all" || server.game === tab.id).length;
-    const button = el("button", "tab", tab.name);
+  for (const game of GAMES) {
+    const count = state.servers.filter((server) => server.game === game.id).length;
+    const button = el("button", "tab", game.name);
     button.type = "button";
-    button.role = "tab";
-    button.setAttribute("aria-selected", String(state.game === tab.id));
-    if (tab.id !== "all") {
-      button.prepend(gamePicture(tab.id, "tab__mark"));
-    }
+    button.setAttribute("aria-pressed", String(state.game === game.id));
+    button.prepend(gamePicture(game.id, "tab__mark"));
     button.append(el("span", "tab__count", String(count)));
     button.addEventListener("click", () => {
-      // Platforms belong to a game, so a new game resets the platform.
-      Object.assign(state, { game: tab.id, platform: "all" });
+      // Platforms belong to a game, so another game resets the platform.
+      Object.assign(state, { game: state.game === game.id ? "all" : game.id, platform: "all" });
       render();
     });
     box.append(button);
