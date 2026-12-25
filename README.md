@@ -58,7 +58,7 @@ Each server has:
 
 Each entry has `id`, `name`, `game` (`gta-sa`, `gta-v` or `gta-vi`), `platform`, `mode`, `tags` and `website`. To add a project:
 
-1. Open its site and make sure that it is the project's own official site, that it works, and that the project is still running.
+1. Open its site and make sure that it is the project's own official site, that it works, and that the project is still running. When the site cannot be read by a program, confirm its address from an independent source that names it, such as a server catalog or the project's official social page.
 2. Take the platform and the mode from what the site says.
 3. Add the entry and set `checked_on` to the date of the check.
 
