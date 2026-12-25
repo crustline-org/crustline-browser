@@ -24,6 +24,12 @@ jobs:
 
       # No build step: static files deploy as-is.
 
+      # A browser keeps the script and the styles for a while. A new address
+      # for each publish makes every visitor load the files that match the page.
+      - name: Stamp asset addresses with this commit
+        run: |
+          sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" site/index.html
+          grep -c "?v=${GITHUB_SHA::8}" site/index.html
       - uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
         with:
           site: "opentrack"
