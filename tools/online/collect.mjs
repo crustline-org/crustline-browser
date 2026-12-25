@@ -105,6 +105,54 @@ export async function countFivem(projects, ask = askFivemServer) {
   return counts;
 }
 
+/**
+ * The number a project shows on its own page. `pattern` is a regular
+ * expression with one group around the number, tried on the page's visible
+ * text. Spaces inside the number, as in "15 573", are allowed.
+ */
+export function readSiteNumber(html, pattern) {
+  const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|\s+/g, " ");
+  const found = text.match(new RegExp(pattern, "i"));
+  if (!found) return null;
+  const players = Number(found[1].replace(/\D/g, ""));
+  return found[1].trim() !== "" && Number.isInteger(players) ? players : null;
+}
+
+/** The sum over a status file of the form `{ query: [{ online }] }`, which a project publishes for its launcher. */
+export function sumStatus(status) {
+  const servers = (status?.query ?? []).filter((server) => Number.isInteger(server.online) && server.online >= 0);
+  if (servers.length === 0) return null;
+  return { players: servers.reduce((sum, server) => sum + server.online, 0), servers: servers.length };
+}
+
+/** Projects that publish their own number, on their site or in a status file. */
+export async function countOwn(projects, read = getText) {
+  const counts = {};
+  for (const project of projects) {
+    const rule = project.online;
+    if (rule?.source !== "site" && rule?.source !== "status") continue;
+    try {
+      const body = await read(rule.url);
+      if (rule.source === "status") {
+        const sum = sumStatus(JSON.parse(body));
+        if (sum) counts[project.id] = sum;
+      } else {
+        const players = readSiteNumber(body, rule.pattern);
+        if (players !== null) counts[project.id] = { players, servers: 1 };
+      }
+    } catch {
+      // A project whose page does not answer keeps its last number.
+    }
+  }
+  return counts;
+}
+
+async function getText(url) {
+  const response = await fetch(url, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(20_000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
+}
+
 async function askFivemServer(code) {
   const join = await fetch(FIVEM_JOIN + code, { headers: { "user-agent": USER_AGENT }, redirect: "manual", signal: AbortSignal.timeout(15_000) });
   await join.body?.cancel();
@@ -153,6 +201,7 @@ async function main() {
     ["open.mp server list", async () => countOpenMp(projects, await getJson(OPEN_MP_LIST))],
     ["MTA master server list", async () => countMta(projects, parseMtaList(await getBuffer(MTA_LIST)))],
     ["FiveM servers, asked one by one", async () => countFivem(projects)],
+    ["Numbers the projects publish themselves", async () => countOwn(projects)],
   ];
   const fresh = {};
   const sources = [];

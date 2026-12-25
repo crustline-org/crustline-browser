@@ -116,7 +116,12 @@
       "tags": [],
       "website": "https://gta5rp.com/",
       "image": "assets/projects/listed-gta5rp.png",
-      "image_source": "https://gta5rp.com/favicon/apple-icon-57x57.png"
+      "image_source": "https://gta5rp.com/favicon/apple-icon-57x57.png",
+      "online": {
+        "source": "site",
+        "url": "https://gta5rp.com/",
+        "pattern": "Сейчас играют ([\\d ]+)"
+      }
     },
     {
       "id": "listed-luckyv",
@@ -403,7 +408,11 @@
         "ru"
       ],
       "tags": [],
-      "website": "https://arizona-rp.com/"
+      "website": "https://arizona-rp.com/",
+      "online": {
+        "source": "status",
+        "url": "https://arizona-ping.react.group/desktop/ping/Arizona/ping.json"
+      }
     },
     {
       "id": "listed-evolve-rp",
@@ -433,7 +442,11 @@
         "ru"
       ],
       "tags": [],
-      "website": "https://rodina-rp.com/"
+      "website": "https://rodina-rp.com/",
+      "online": {
+        "source": "status",
+        "url": "https://arizona-ping.react.group/desktop/ping/Rodina/ping.json"
+      }
     },
     {
       "id": "listed-radmir-rp",
@@ -567,7 +580,12 @@
       "tags": [],
       "website": "https://rmrp.ru/",
       "image": "assets/projects/listed-rmrp.png",
-      "image_source": "https://rmrp.ru/favicon.ico"
+      "image_source": "https://rmrp.ru/favicon.ico",
+      "online": {
+        "source": "site",
+        "url": "https://rmrp.ru/",
+        "pattern": "(\\d[\\d ]*) игроков онлайн"
+      }
     },
     {
       "id": "listed-redage",
@@ -593,7 +611,12 @@
       "tags": [],
       "website": "https://qnt5.fun/",
       "image": "assets/projects/listed-quant-rp.png",
-      "image_source": "https://quant5.com.ua/assets/files/apple-touch-icon.png"
+      "image_source": "https://quant5.com.ua/assets/files/apple-touch-icon.png",
+      "online": {
+        "source": "site",
+        "url": "https://qnt5.fun/",
+        "pattern": "онлайн (\\d+) / \\d+ гравців"
+      }
     },
     {
       "id": "listed-gtahub",
@@ -669,7 +692,12 @@
         "th"
       ],
       "tags": [],
-      "website": "https://luv.in.th/"
+      "website": "https://luv.in.th/",
+      "online": {
+        "source": "site",
+        "url": "https://luv.in.th/",
+        "pattern": "PLAYER ONLINE (\\d+)/\\d+"
+      }
     },
     {
       "id": "listed-oslorp",
@@ -1014,7 +1042,12 @@
       ],
       "website": "https://grnd.gg/",
       "image": "assets/projects/listed-grand-mobile.png",
-      "image_source": "https://grnd.gg/images/preview.jpg?v=5"
+      "image_source": "https://grnd.gg/images/preview.jpg?v=5",
+      "online": {
+        "source": "site",
+        "url": "https://grnd.gg/",
+        "pattern": "(\\d[\\d ]*) now online"
+      }
     }
   ]
 }

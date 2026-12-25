@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countFivem, countMta, countOpenMp, merge, parseMtaList } from "./collect.mjs";
+import { countFivem, countMta, countOpenMp, countOwn, merge, parseMtaList, readSiteNumber, sumStatus } from "./collect.mjs";
 
 const project = (id, addresses) => ({ id, online: { source: "open.mp", addresses } });
 
@@ -90,4 +90,31 @@ test("adds no point and keeps the old time when no source answers", () => {
   assert.equal(result.history.length, 1);
   assert.equal(result.counts.a.players, 1);
   assert.deepEqual(merge(null, {}, [], now), { updated_at: null, sources: [], counts: {}, history: [] });
+});
+
+test("a number on a project's own page is read from its visible text", () => {
+  const page = "<p>Сейчас играют</p><b>15&nbsp;573</b><script>var online = 1;</script>";
+  assert.equal(readSiteNumber(page, "Сейчас играют ([\\d ]+)"), 15573);
+  assert.equal(readSiteNumber("<p>1466 / 2500 players</p>", "(\\d+) / \\d+ players"), 1466);
+  assert.equal(readSiteNumber("<p>Nothing here</p>", "(\\d+) online"), null);
+});
+
+test("a status file is summed over its servers", () => {
+  assert.deepEqual(sumStatus({ query: [{ online: 413 }, { online: 87 }, { online: null }] }), { players: 500, servers: 2 });
+  assert.equal(sumStatus({ query: [] }), null);
+});
+
+test("projects with their own number are counted, and a page that fails is left out", async () => {
+  const projects = [
+    { id: "a", online: { source: "site", url: "https://a.example/", pattern: "(\\d+) now online" } },
+    { id: "b", online: { source: "status", url: "https://b.example/ping.json" } },
+    { id: "c", online: { source: "site", url: "https://c.example/", pattern: "(\\d+) online" } },
+    { id: "d", online: { source: "fivem", codes: ["x"] } },
+  ];
+  const read = async (url) => {
+    if (url.includes("a.example")) return "<b>3491 now online</b>";
+    if (url.includes("b.example")) return JSON.stringify({ query: [{ online: 10 }, { online: 5 }] });
+    throw new Error("HTTP 503");
+  };
+  assert.deepEqual(await countOwn(projects, read), { a: { players: 3491, servers: 1 }, b: { players: 15, servers: 2 } });
 });
