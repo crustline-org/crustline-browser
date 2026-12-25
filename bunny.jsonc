@@ -1,0 +1,7 @@
+{
+  // Read by the bunny.net command line tool: `bunny sites deploy`.
+  "sites": {
+    "name": "opentrack",
+    "dir": "site"
+  }
+}

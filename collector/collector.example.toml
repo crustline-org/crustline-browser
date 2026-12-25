@@ -10,7 +10,7 @@ hubs = [
 ]
 
 # The file that the page reads, and the memory of the collector.
-output = "../data/servers.json"
+output = "../site/data/servers.json"
 state = "state.json"
 
 # How often the Hubs are read.

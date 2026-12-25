@@ -1,5 +1,5 @@
 target/
 collector/collector.toml
 collector/state.json
-data/servers.json
+site/data/servers.json
 *.partial

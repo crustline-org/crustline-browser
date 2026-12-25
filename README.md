@@ -13,7 +13,7 @@ The page and the collector work. The page reads its data from one JSON file. Out
 The page is plain HTML, CSS and JavaScript with no build step. Any static file server works:
 
 ```sh
-python3 -m http.server 8080
+python3 -m http.server 8080 --directory site
 ```
 
 Then open <http://localhost:8080>.
@@ -29,7 +29,7 @@ Then open <http://localhost:8080>.
 
 ## Data
 
-`index.html` names the data source in `data-api` on the `<html>` element. The response is one JSON object:
+`site/index.html` names the data source in `data-api` on the `<html>` element. The response is one JSON object:
 
 | Field | Meaning |
 |---|---|
@@ -54,7 +54,7 @@ Each server has:
 
 ## Collector
 
-The collector is a small program in `collector/`. Every minute it reads the catalogs of the Hubs you name, verifies each announcement, and writes `data/servers.json`. The Hubs are not trusted: a Hub can neither add a server nor change one.
+The collector is a small program in `collector/`. Every minute it reads the catalogs of the Hubs you name, verifies each announcement, and writes `site/data/servers.json`. The Hubs are not trusted: a Hub can neither add a server nor change one.
 
 ```sh
 cd collector
@@ -62,7 +62,7 @@ cp collector.example.toml collector.toml   # then fill it in
 cargo run --release -- --config collector.toml
 ```
 
-Then point the page at the result: set `data-api="data/servers.json"` in `index.html`.
+Then point the page at the result: set `data-api="data/servers.json"` in `site/index.html`.
 
 Building needs Rust 1.89 or later and read access to the `crustline-core` repository, from which the collector takes the code that reads and verifies Hubs.
 
@@ -81,13 +81,39 @@ Things to know:
 - If no Hub answers, the collector leaves the last list in place.
 - A server with a game identifier that is not in `[games]` is not shown.
 
+## Publishing
+
+The site is hosted at [bunny.net](https://bunny.net) under the address <https://opentrack.online>. Every change of `site/` on `main` is published by the workflow in `.github/workflows/bunny-sites.yml`. It can also be started by hand from the Actions tab.
+
+Only the `site/` folder is published. The collector and the documentation stay in the repository.
+
+One-time setup, done with the [bunny.net command line tool](https://docs.bunny.net/cli):
+
+```sh
+bunny login
+bunny sites create opentrack
+bunny sites domains add opentrack.online   # prints the DNS record to create
+bunny sites domains ssl opentrack.online   # once the DNS record resolves
+gh secret set BUNNYNET_API_KEY             # the key that the workflow uses
+```
+
+To go back to the previous version of the site:
+
+```sh
+bunny sites deployments publish --previous
+```
+
+The published site shows the sample servers until the collector runs somewhere and the page is pointed at its output.
+
 ## Structure
 
 | File | Purpose |
 |---|---|
-| `index.html` | The page |
-| `assets/styles.css` | The look: near black, bronze and warm white |
-| `assets/app.js` | Loading, filtering and rendering |
-| `data/servers.sample.json` | Sample data |
+| `site/index.html` | The page |
+| `site/assets/styles.css` | The look: near black, bronze and warm white |
+| `site/assets/app.js` | Loading, filtering and rendering |
+| `site/data/servers.sample.json` | Sample data |
 | `collector/` | The program that writes the data from real Hubs |
+| `.github/workflows/bunny-sites.yml` | Publishes `site/` when `main` changes |
+| `bunny.jsonc` | The name of the site at bunny.net and the folder to publish |
 | `docs/` | Screenshots of the page on a desktop and on a phone |
