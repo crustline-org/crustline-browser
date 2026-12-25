@@ -6,7 +6,7 @@ OpenTrack is a public list of GTA multiplayer servers that are online right now.
 
 ## Status
 
-The page and the collector work. The page reads its data from one JSON file. Out of the box that file holds sample servers. The [collector](#collector) writes the same file from real Hubs.
+The page and the collector work. The page reads two JSON files. `site/data/projects.json` is a directory of real GTA multiplayer projects that OpenTrack lists by hand, each with a link to its own site. The second file holds servers with live numbers, and the [collector](#collector) writes it from real Hubs. Until a collector runs, the page shows the directory alone, without player numbers.
 
 ## Running
 
@@ -51,6 +51,18 @@ Each server has:
 | `image` | The address of a small square picture, or `null` |
 | `address` | `host:port`, copied when a player presses Connect, or `null` |
 | `connect_url` | A link that opens the game, or `null` |
+
+## Listed projects
+
+`site/data/projects.json` holds projects that are not on the network. OpenTrack does not run them and is not connected to them, and the page says so. A listed project shows no player count and no uptime, because nobody measures them here.
+
+Each entry has `id`, `name`, `game` (`gta-sa`, `gta-v` or `gta-vi`), `platform`, `mode`, `tags` and `website`. To add a project:
+
+1. Open its site and make sure that it is the project's own official site, that it works, and that the project is still running.
+2. Take the platform and the mode from what the site says.
+3. Add the entry and set `checked_on` to the date of the check.
+
+Only `https` links are shown.
 
 ## Collector
 
@@ -110,7 +122,7 @@ To go back to the previous version of the site:
 bunny sites deployments publish --previous
 ```
 
-The published site shows the sample servers until the collector runs somewhere and the page is pointed at its output.
+The published site shows the directory of listed projects. Live numbers appear once the collector runs somewhere and the page is pointed at its output.
 
 ## Structure
 
@@ -119,7 +131,8 @@ The published site shows the sample servers until the collector runs somewhere a
 | `site/index.html` | The page |
 | `site/assets/styles.css` | The look: near black, bronze and warm white |
 | `site/assets/app.js` | Loading, filtering and rendering |
-| `site/data/servers.sample.json` | Sample data |
+| `site/data/projects.json` | Listed projects with links to their own sites |
+| `site/data/servers.sample.json` | Sample data for trying the live view |
 | `collector/` | The program that writes the data from real Hubs |
 | `.github/workflows/bunny-sites.yml` | Publishes `site/` when `main` changes |
 | `bunny.jsonc` | The name of the site at bunny.net and the folder to publish |

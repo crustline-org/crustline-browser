@@ -1,0 +1,252 @@
+{
+  "checked_on": "2026-12-25",
+  "projects": [
+    {
+      "id": "listed-nopixel",
+      "name": "NoPixel",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "English",
+        "voice"
+      ],
+      "website": "https://www.nopixel.net/"
+    },
+    {
+      "id": "listed-gta-world",
+      "name": "GTA World",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "English",
+        "text"
+      ],
+      "website": "https://global.gta.world/"
+    },
+    {
+      "id": "listed-eclipse-roleplay",
+      "name": "Eclipse Roleplay",
+      "game": "gta-v",
+      "platform": "RAGE MP",
+      "mode": "Roleplay",
+      "tags": [
+        "English",
+        "voice"
+      ],
+      "website": "https://eclipse-rp.net/"
+    },
+    {
+      "id": "listed-grand-rp",
+      "name": "Grand RP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "Several languages"
+      ],
+      "website": "https://gta5grand.com/"
+    },
+    {
+      "id": "listed-majestic-rp",
+      "name": "Majestic RP",
+      "game": "gta-v",
+      "platform": "Own launcher",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://majestic-rp.ru/"
+    },
+    {
+      "id": "listed-gta5rp",
+      "name": "GTA5RP",
+      "game": "gta-v",
+      "platform": "RAGE MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://gta5rp.com/"
+    },
+    {
+      "id": "listed-luckyv",
+      "name": "LuckyV",
+      "game": "gta-v",
+      "platform": "alt:V",
+      "mode": "Roleplay",
+      "tags": [
+        "German"
+      ],
+      "website": "https://www.luckyv.de/"
+    },
+    {
+      "id": "listed-gvmp",
+      "name": "GVMP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "German"
+      ],
+      "website": "https://www.gvmp.de/"
+    },
+    {
+      "id": "listed-department-of-justice-roleplay",
+      "name": "Department of Justice Roleplay",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "English"
+      ],
+      "website": "https://www.dojrp.com/"
+    },
+    {
+      "id": "listed-new-day-rp",
+      "name": "New Day RP",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "English",
+        "whitelist"
+      ],
+      "website": "https://newdayrp.com/"
+    },
+    {
+      "id": "listed-echo-roleplay",
+      "name": "Echo Roleplay",
+      "game": "gta-v",
+      "platform": "FiveM",
+      "mode": "Roleplay",
+      "tags": [
+        "English"
+      ],
+      "website": "https://echorp.net/"
+    },
+    {
+      "id": "listed-advance-roleplay",
+      "name": "Advance RolePlay",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://adv-rp.com/"
+    },
+    {
+      "id": "listed-red-county-roleplay",
+      "name": "Red County Roleplay",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "English"
+      ],
+      "website": "https://redcountyrp.com/"
+    },
+    {
+      "id": "listed-italy-mafia-roleplay",
+      "name": "Italy Mafia Roleplay",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "English"
+      ],
+      "website": "https://sa-mp.im/"
+    },
+    {
+      "id": "listed-lawless-roleplay",
+      "name": "Lawless Roleplay",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Roleplay",
+      "tags": [
+        "English"
+      ],
+      "website": "https://lawlessrp.com/"
+    },
+    {
+      "id": "listed-crazybob-s-cops-and-robbers",
+      "name": "CrazyBob's Cops and Robbers",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Cops and robbers",
+      "tags": [
+        "English"
+      ],
+      "website": "https://www.crazybobs.net/"
+    },
+    {
+      "id": "listed-united-islands-freeroam",
+      "name": "United Islands Freeroam",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Freeroam",
+      "tags": [
+        "English"
+      ],
+      "website": "https://uifserver.net/"
+    },
+    {
+      "id": "listed-convoy-trucking",
+      "name": "Convoy Trucking",
+      "game": "gta-sa",
+      "platform": "SA-MP",
+      "mode": "Trucking",
+      "tags": [
+        "English"
+      ],
+      "website": "https://convoytrucking.net/"
+    },
+    {
+      "id": "listed-cit",
+      "name": "CIT",
+      "game": "gta-sa",
+      "platform": "MTA",
+      "mode": "RPG",
+      "tags": [
+        "English",
+        "cops and criminals"
+      ],
+      "website": "https://cit.gg/"
+    },
+    {
+      "id": "listed-saes-rpg",
+      "name": "SAES:RPG",
+      "game": "gta-sa",
+      "platform": "MTA",
+      "mode": "RPG",
+      "tags": [
+        "English"
+      ],
+      "website": "https://saesrpg.uk/"
+    },
+    {
+      "id": "listed-next-rp",
+      "name": "NEXT RP",
+      "game": "gta-sa",
+      "platform": "MTA",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://nextrp.ru/"
+    },
+    {
+      "id": "listed-mta-province",
+      "name": "MTA Province",
+      "game": "gta-sa",
+      "platform": "MTA",
+      "mode": "Roleplay",
+      "tags": [
+        "Russian"
+      ],
+      "website": "https://gtaprovince.ru/"
+    }
+  ]
+}
