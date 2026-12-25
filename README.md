@@ -34,7 +34,7 @@ The interface is translated in `site/assets/i18n.js`. English is the base, and a
 - The interface language comes from the browser's language list. The switch in the header overrides it, and the choice is remembered in the browser.
 - The default sorting is by players online. With the sorting "In my language first", projects in the visitor's languages come first, English ones second and the rest after them, each group by players online. A visitor whose browser language is Dutch, Swedish, Danish, Norwegian, Finnish or another one from a country where English is widely spoken sees English projects in the first group as well.
 - The language filter and the sorting menu sit above the table. Search matches language names too.
-- Each row shows its languages with a small flag, drawn in `site/assets/flags.js`. Russian, Ukrainian and the other languages of the CIS countries form one group named CIS in the filter and in the row, and the flag still shows the country.
+- Each row shows its languages with a small flag, drawn in `site/assets/flags.js`.
 - Nothing about the visitor is sent anywhere for this. Only the browser's own settings are read.
 
 ## Data
@@ -76,7 +76,7 @@ Only `https` links are shown.
 
 ### Pictures
 
-A project may have a small picture: the icon or the preview picture that it publishes on its own site, the icon its server shows in the FiveM server list, or the icon of the Discord server that its own site links to. A project without a confirmed picture gets a tile with its initials. The picture is stored in `site/assets/projects/` as a 104 pixel square and served from this site. `image_source` in the entry records where it came from. Names and logos belong to their projects, and the page says so.
+A project may have a small picture: the icon or the preview picture that it publishes on its own site, the icon its server shows in the FiveM server list, or the icon of the Discord server that its own site links to. A project without a confirmed picture gets a tile with its initials. The picture is stored in `site/assets/projects/` as a 104 pixel square and served from this site. `image_source` in the entry records where it came from. Names and logos belong to their projects, and the page says so. The game pictures in `site/assets/games/` mark which game a project is for; they belong to the maker of the games.
 
 `node tools/pictures/fetch.mjs` fetches the candidates into `out/raw/`. Look at each one before adding it. Leave out a picture that is blurred, cropped badly or not a logo; the page then shows the initials of the project. A site that refuses the request is left alone.
 
