@@ -6,13 +6,16 @@
       "name": "NoPixel",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [
         "voice"
       ],
+      "description": "English voice roleplay on FiveM, known from many streamers.",
       "website": "https://www.nopixel.net/",
       "image": "assets/projects/listed-nopixel.png",
       "image_source": "https://www.nopixel.net/favicon.svg",
@@ -29,13 +32,16 @@
       "name": "GTA World",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [
         "text"
       ],
+      "description": "English text roleplay with a focus on detailed characters.",
       "website": "https://global.gta.world/"
     },
     {
@@ -43,13 +49,16 @@
       "name": "Eclipse Roleplay",
       "game": "gta-v",
       "platform": "RAGE MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [
         "voice"
       ],
+      "description": "English voice roleplay on RAGE MP.",
       "website": "https://eclipse-rp.net/",
       "image": "assets/projects/listed-eclipse-roleplay.png",
       "image_source": "https://eclipse-rp.net/apple-touch-icon.png"
@@ -59,7 +68,9 @@
       "name": "Grand RP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en",
         "de",
@@ -68,6 +79,7 @@
         "ja"
       ],
       "tags": [],
+      "description": "Roleplay on several servers in English, German, French, Serbian and Japanese.",
       "website": "https://gta5grand.com/",
       "image": "assets/projects/listed-grand-rp.png",
       "image_source": "The server's own icon in the FiveM server list",
@@ -93,13 +105,16 @@
       "name": "Majestic RP",
       "game": "gta-v",
       "platform": "RAGE MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [
         "own launcher"
       ],
+      "description": "Russian-language roleplay on RAGE MP with its own launcher.",
       "website": "https://majestic-rp.ru/",
       "image": "assets/projects/listed-majestic-rp.png",
       "image_source": "https://majestic-rp.ru/apple-touch-icon.png"
@@ -109,11 +124,14 @@
       "name": "GTA5RP",
       "game": "gta-v",
       "platform": "RAGE MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on RAGE MP with several servers.",
       "website": "https://gta5rp.com/",
       "image": "assets/projects/listed-gta5rp.png",
       "image_source": "https://gta5rp.com/favicon/apple-icon-57x57.png",
@@ -128,11 +146,14 @@
       "name": "LuckyV",
       "game": "gta-v",
       "platform": "alt:V",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "de"
       ],
       "tags": [],
+      "description": "German roleplay on alt:V.",
       "website": "https://www.luckyv.de/"
     },
     {
@@ -140,11 +161,14 @@
       "name": "GVMP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "de"
       ],
       "tags": [],
+      "description": "German roleplay for GTA V.",
       "website": "https://www.gvmp.de/",
       "image": "assets/projects/listed-gvmp.png",
       "image_source": "https://gvmp.de/favicon.ico"
@@ -154,11 +178,14 @@
       "name": "Department of Justice Roleplay",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English roleplay community built around police, fire and civilian life.",
       "website": "https://www.dojrp.com/"
     },
     {
@@ -166,13 +193,16 @@
       "name": "New Day RP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [
         "whitelist"
       ],
+      "description": "English roleplay on FiveM with entry by application.",
       "website": "https://newdayrp.com/",
       "image": "assets/projects/listed-new-day-rp.png",
       "image_source": "https://newdayrp.com/styles/uix_dark/images/NDRP_Favicon.png"
@@ -182,11 +212,14 @@
       "name": "Echo Roleplay",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English roleplay on FiveM.",
       "website": "https://echorp.net/",
       "image": "assets/projects/listed-echo-roleplay.png",
       "image_source": "https://echorp.net/apple-icon.png?apple-icon.980655ba.png"
@@ -196,11 +229,14 @@
       "name": "Advance RolePlay",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on SA-MP with several servers.",
       "website": "https://adv-rp.com/",
       "online": {
         "source": "open.mp",
@@ -220,11 +256,14 @@
       "name": "Red County Roleplay",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English text roleplay on SA-MP set in Red County.",
       "website": "https://redcountyrp.com/"
     },
     {
@@ -232,11 +271,14 @@
       "name": "Italy Mafia Roleplay",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English roleplay on SA-MP about mafia families and the police.",
       "website": "https://sa-mp.im/",
       "online": {
         "source": "open.mp",
@@ -252,11 +294,14 @@
       "name": "Lawless Roleplay",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English roleplay on SA-MP.",
       "website": "https://lawlessrp.com/",
       "online": {
         "source": "open.mp",
@@ -272,11 +317,14 @@
       "name": "CrazyBob's Cops and Robbers",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Cops and robbers",
+      "modes": [
+        "Cops and robbers"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "A long-running cops and robbers server on SA-MP.",
       "website": "https://www.crazybobs.net/",
       "image": "assets/projects/listed-crazybob-s-cops-and-robbers.png",
       "image_source": "https://www.crazybobs.net/website/themes/arthemia/favicon.ico"
@@ -286,11 +334,15 @@
       "name": "United Islands Freeroam",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Freeroam",
+      "modes": [
+        "Freeroam",
+        "Racing"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English freeroam on SA-MP with stunts, races and minigames.",
       "website": "https://uifserver.net/",
       "online": {
         "source": "open.mp",
@@ -306,11 +358,14 @@
       "name": "Convoy Trucking",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Trucking",
+      "modes": [
+        "Trucking"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "A trucking server on SA-MP: haul cargo across San Andreas.",
       "website": "https://convoytrucking.net/",
       "online": {
         "source": "open.mp",
@@ -326,13 +381,15 @@
       "name": "CIT",
       "game": "gta-sa",
       "platform": "MTA",
-      "mode": "RPG",
+      "modes": [
+        "RPG",
+        "Cops and robbers"
+      ],
       "languages": [
         "en"
       ],
-      "tags": [
-        "cops and criminals"
-      ],
+      "tags": [],
+      "description": "English RPG on MTA with cops, criminals and civilian jobs.",
       "website": "https://cit.gg/",
       "online": {
         "source": "mta",
@@ -347,11 +404,15 @@
       "name": "SAES:RPG",
       "game": "gta-sa",
       "platform": "MTA",
-      "mode": "RPG",
+      "modes": [
+        "RPG",
+        "Cops and robbers"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English RPG on MTA with police, gangs and civilian jobs.",
       "website": "https://saesrpg.uk/",
       "image": "assets/projects/listed-saes-rpg.png",
       "image_source": "https://saesrpg.uk/uploads/monthly_2023_01/EMBrcRH.png",
@@ -367,11 +428,14 @@
       "name": "NEXT RP",
       "game": "gta-sa",
       "platform": "MTA",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on MTA.",
       "website": "https://nextrp.ru/"
     },
     {
@@ -379,11 +443,14 @@
       "name": "MTA Province",
       "game": "gta-sa",
       "platform": "MTA",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on MTA set in a Russian province.",
       "website": "https://gtaprovince.ru/",
       "online": {
         "source": "mta",
@@ -403,12 +470,17 @@
       "name": "Arizona RP",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on SA-MP with dozens of servers.",
       "website": "https://arizona-rp.com/",
+      "image": "assets/projects/listed-arizona-rp.png",
+      "image_source": "The project's logo from its own site, supplied by the OpenTrack owner",
       "online": {
         "source": "status",
         "url": "https://arizona-ping.react.group/desktop/ping/Arizona/ping.json"
@@ -419,11 +491,14 @@
       "name": "Evolve RP",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on SA-MP.",
       "website": "https://evolve-rp.ru/",
       "online": {
         "source": "open.mp",
@@ -437,12 +512,17 @@
       "name": "Rodina RP",
       "game": "gta-sa",
       "platform": "CRMP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on CRMP set in Russia.",
       "website": "https://rodina-rp.com/",
+      "image": "assets/projects/listed-rodina-rp.png",
+      "image_source": "The project's logo from its own site, supplied by the OpenTrack owner",
       "online": {
         "source": "status",
         "url": "https://arizona-ping.react.group/desktop/ping/Rodina/ping.json"
@@ -453,11 +533,14 @@
       "name": "Radmir RP",
       "game": "gta-sa",
       "platform": "CRMP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on CRMP with its own launcher.",
       "website": "https://radmir.online/"
     },
     {
@@ -465,11 +548,14 @@
       "name": "Amazing Online",
       "game": "gta-sa",
       "platform": "CRMP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on CRMP set in Russia.",
       "website": "https://amazing-online.com/"
     },
     {
@@ -477,13 +563,14 @@
       "name": "Black Russia",
       "game": "gta-sa",
       "platform": "Mobile",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
-      "tags": [
-        "built on GTA San Andreas"
-      ],
+      "tags": [],
+      "description": "Russian-language mobile roleplay built on GTA San Andreas.",
       "website": "https://blackrussia.online/"
     },
     {
@@ -491,12 +578,16 @@
       "name": "B-Zone RPG",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay",
+        "RPG"
+      ],
       "languages": [
         "ro",
         "en"
       ],
       "tags": [],
+      "description": "Romanian RPG and roleplay community on SA-MP.",
       "website": "https://b-zone.ro/",
       "online": {
         "source": "open.mp",
@@ -512,11 +603,14 @@
       "name": "Bugged.ro",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "RPG",
+      "modes": [
+        "RPG"
+      ],
       "languages": [
         "ro"
       ],
       "tags": [],
+      "description": "Romanian RPG community on SA-MP.",
       "website": "https://bugged.ro/",
       "online": {
         "source": "open.mp",
@@ -530,12 +624,15 @@
       "name": "Welcome to Los Santos",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Freeroam",
+      "modes": [
+        "Freeroam"
+      ],
       "languages": [
         "cs",
         "en"
       ],
       "tags": [],
+      "description": "Czech and English freeroam on SA-MP.",
       "website": "https://gta-mp.cz/",
       "online": {
         "source": "open.mp",
@@ -555,11 +652,15 @@
       "name": "FFS Gaming",
       "game": "gta-sa",
       "platform": "MTA",
-      "mode": "Racing",
+      "modes": [
+        "Racing",
+        "Deathmatch"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English racing and deathmatch maps on MTA.",
       "website": "https://ffs.gg/",
       "online": {
         "source": "mta",
@@ -573,11 +674,14 @@
       "name": "RMRP",
       "game": "gta-v",
       "platform": "RAGE MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on RAGE MP set in Russia.",
       "website": "https://rmrp.ru/",
       "image": "assets/projects/listed-rmrp.png",
       "image_source": "https://rmrp.ru/favicon.ico",
@@ -592,11 +696,14 @@
       "name": "RedAge",
       "game": "gta-v",
       "platform": "RAGE MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on RAGE MP.",
       "website": "https://redage.net/"
     },
     {
@@ -604,11 +711,14 @@
       "name": "Quant RP",
       "game": "gta-v",
       "platform": "RAGE MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "uk"
       ],
       "tags": [],
+      "description": "Ukrainian roleplay on RAGE MP.",
       "website": "https://qnt5.fun/",
       "image": "assets/projects/listed-quant-rp.png",
       "image_source": "https://quant5.com.ua/assets/files/apple-touch-icon.png",
@@ -623,12 +733,15 @@
       "name": "GTAHUB",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "es",
         "en"
       ],
       "tags": [],
+      "description": "Spanish and English roleplay on FiveM.",
       "website": "https://gtahub.gg/",
       "image": "assets/projects/listed-gtahub.png",
       "image_source": "https://gtahub.gg/images/favicon/apple-icon-180x180.png",
@@ -646,11 +759,14 @@
       "name": "OGLand Romania",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ro"
       ],
       "tags": [],
+      "description": "Romanian roleplay on FiveM.",
       "website": "https://ogland.ro/",
       "online": {
         "source": "fivem",
@@ -665,11 +781,14 @@
       "name": "Narco City",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "de"
       ],
       "tags": [],
+      "description": "German roleplay on FiveM.",
       "website": "https://narco.gg/",
       "image": "assets/projects/listed-narco-city.png",
       "image_source": "The server's own icon in the FiveM server list",
@@ -687,12 +806,17 @@
       "name": "LUV TOWN",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Freeroam",
+      "modes": [
+        "Freeroam"
+      ],
       "languages": [
         "th"
       ],
       "tags": [],
+      "description": "Thai city server on FiveM.",
       "website": "https://luv.in.th/",
+      "image": "assets/projects/listed-luv-town.png",
+      "image_source": "The project's logo from its own site, supplied by the OpenTrack owner",
       "online": {
         "source": "site",
         "url": "https://luv.in.th/",
@@ -704,11 +828,14 @@
       "name": "OsloRP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "pl"
       ],
       "tags": [],
+      "description": "Polish roleplay on FiveM.",
       "website": "https://oslorp.ovh/",
       "online": {
         "source": "fivem",
@@ -723,11 +850,14 @@
       "name": "AtlanticRP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "pt"
       ],
       "tags": [],
+      "description": "Brazilian roleplay on FiveM.",
       "website": "https://atlanticrp.net/",
       "image": "assets/projects/listed-atlanticrp.png",
       "image_source": "The server's own icon in the FiveM server list",
@@ -744,11 +874,14 @@
       "name": "OneX",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "lt"
       ],
       "tags": [],
+      "description": "Lithuanian roleplay on FiveM.",
       "website": "https://onex.lt/",
       "online": {
         "source": "fivem",
@@ -763,11 +896,14 @@
       "name": "North Roleplay",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "pt"
       ],
       "tags": [],
+      "description": "Brazilian roleplay on FiveM.",
       "website": "https://northgroup.gg/",
       "online": {
         "source": "fivem",
@@ -782,11 +918,14 @@
       "name": "Betterside Roleplay",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "pl"
       ],
       "tags": [],
+      "description": "Polish roleplay on FiveM.",
       "website": "https://betterside.eu/",
       "image": "assets/projects/listed-betterside-roleplay.png",
       "image_source": "The server's own icon in the FiveM server list",
@@ -803,11 +942,14 @@
       "name": "Prodigy RP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
       "tags": [],
+      "description": "English roleplay on FiveM.",
       "website": "https://prodigyrp.net/",
       "image": "assets/projects/listed-prodigy-rp.png",
       "image_source": "https://prodigyrp.net/icon.ico",
@@ -824,11 +966,14 @@
       "name": "Imperio RP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "es"
       ],
       "tags": [],
+      "description": "Spanish roleplay on FiveM.",
       "website": "https://imperiorp.net/",
       "image": "assets/projects/listed-imperio-rp.png",
       "image_source": "https://imperiorp.net/img/imperio-logo.png",
@@ -845,11 +990,14 @@
       "name": "Metrópole RP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "pt"
       ],
       "tags": [],
+      "description": "Brazilian roleplay on FiveM.",
       "website": "https://metropole.gg/",
       "image": "assets/projects/listed-metropole-rp.png",
       "image_source": "https://metropole.gg/favicon.svg",
@@ -866,11 +1014,14 @@
       "name": "Private City",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "th"
       ],
       "tags": [],
+      "description": "Thai roleplay on FiveM.",
       "website": "https://privaterp.city/"
     },
     {
@@ -878,11 +1029,14 @@
       "name": "PLF PVP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "PvP",
+      "modes": [
+        "PvP"
+      ],
       "languages": [
         "pt"
       ],
       "tags": [],
+      "description": "Brazilian PvP server on FiveM.",
       "website": "https://proleague.com.br/",
       "online": {
         "source": "fivem",
@@ -897,11 +1051,14 @@
       "name": "Strike PVP",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "PvP",
+      "modes": [
+        "PvP"
+      ],
       "languages": [
         "pt"
       ],
       "tags": [],
+      "description": "Brazilian PvP server on FiveM.",
       "website": "https://strikepvp.com/",
       "online": {
         "source": "fivem",
@@ -916,11 +1073,14 @@
       "name": "ShootGG",
       "game": "gta-v",
       "platform": "FiveM",
-      "mode": "PvP",
+      "modes": [
+        "PvP"
+      ],
       "languages": [
         "pl"
       ],
       "tags": [],
+      "description": "Polish PvP server on FiveM.",
       "website": "https://shootgg.net/",
       "image": "assets/projects/listed-shootgg.png",
       "image_source": "https://shootgg.net/icon.png?09ee95948eafe130",
@@ -937,12 +1097,15 @@
       "name": "FenixZone",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "es",
         "pt"
       ],
       "tags": [],
+      "description": "Spanish and Portuguese roleplay on SA-MP.",
       "website": "https://fenixzone.com/"
     },
     {
@@ -950,11 +1113,14 @@
       "name": "Samp-Rp.Ru",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "One of the long-running Russian roleplay projects on SA-MP.",
       "website": "https://samp-rp.ru/",
       "image": "assets/projects/listed-samp-rp-ru.png",
       "image_source": "The icon of the project's Discord server, linked from https://samp-rp.ru/",
@@ -970,11 +1136,14 @@
       "name": "Gambit Role Play",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "ru"
       ],
       "tags": [],
+      "description": "Russian-language roleplay on SA-MP.",
       "website": "https://gambit-rp.com/",
       "online": {
         "source": "open.mp",
@@ -990,13 +1159,16 @@
       "name": "Brasil Roleplay",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "pt"
       ],
       "tags": [
         "mobile"
       ],
+      "description": "Brazilian roleplay on SA-MP for PC and Android.",
       "website": "https://brasilroleplaysamp.com/",
       "image": "assets/projects/listed-brasil-roleplay.png",
       "image_source": "https://brasilroleplaysamp.com/favicon.ico"
@@ -1006,12 +1178,15 @@
       "name": "ArSaCiA Game",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "fa",
         "en"
       ],
       "tags": [],
+      "description": "Persian and English roleplay on SA-MP.",
       "website": "https://agsa.arsacia.ir/",
       "image": "assets/projects/listed-arsacia-game.png",
       "image_source": "https://sa.arsacia.ir/apple-icon.png"
@@ -1021,11 +1196,14 @@
       "name": "Unique RPG",
       "game": "gta-sa",
       "platform": "SA-MP",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "tr"
       ],
       "tags": [],
+      "description": "Turkish roleplay on SA-MP.",
       "website": "https://uniquerpg.com/"
     },
     {
@@ -1033,13 +1211,14 @@
       "name": "Grand Mobile",
       "game": "gta-sa",
       "platform": "Mobile",
-      "mode": "Roleplay",
+      "modes": [
+        "Roleplay"
+      ],
       "languages": [
         "en"
       ],
-      "tags": [
-        "built on GTA San Andreas"
-      ],
+      "tags": [],
+      "description": "English mobile roleplay built on GTA San Andreas.",
       "website": "https://grnd.gg/",
       "image": "assets/projects/listed-grand-mobile.png",
       "image_source": "https://grnd.gg/images/preview.jpg?v=5",
