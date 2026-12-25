@@ -31,7 +31,7 @@
       <div class="hero__text">
         <p class="eyebrow"><span class="eyebrow__dot"></span>GTA multiplayer</p>
         <h1>Find a GTA server <em>worth joining.</em></h1>
-        <p class="lead">Projects for GTA San Andreas, GTA V and GTA VI. Pick a game, a platform and a mode, then go to the project.</p>
+        <p class="lead">Projects for GTA San Andreas, GTA V and GTA VI, by players online. Pick a game, a platform and a mode, then go to the project.</p>
         <form class="search" role="search" id="search-form">
           <label class="visually-hidden" for="search">Search servers</label>
           <input id="search" type="search" name="q" placeholder="Search by server name or tag" autocomplete="off">
@@ -40,15 +40,17 @@
       </div>
       <div class="panel stats" aria-live="polite">
         <div class="stats__row">
-          <div class="stat stat--big live-only"><span class="label">Players online</span><span class="stat__value" id="stat-players">–</span></div>
+          <div class="stat stat--big players-only"><span class="label">Players online</span><span class="stat__value" id="stat-players">–</span></div>
           <div class="stat" id="stat-servers-box"><span class="label" id="stat-servers-label">Servers</span><span class="stat__value" id="stat-servers">–</span></div>
-          <div class="stat live-only"><span class="label">Peak today</span><span class="stat__value" id="stat-peak">–</span></div>
+          <div class="stat players-only"><span class="label">Peak, 24 h</span><span class="stat__value" id="stat-peak">–</span></div>
           <div class="stat directory-only"><span class="label">GTA V</span><span class="stat__value" id="stat-gta-v">–</span></div>
           <div class="stat directory-only"><span class="label">GTA San Andreas</span><span class="stat__value" id="stat-gta-sa">–</span></div>
         </div>
-        <svg id="chart" class="chart live-only" role="img" aria-label="Players online over the last 24 hours" viewBox="0 0 520 150" preserveAspectRatio="none"></svg>
-        <div class="chart__axis live-only"><span>24 h ago</span><span>12 h ago</span><span>now</span></div>
-        <p class="stats__note directory-only">Every project here has its own site, and the button in its row leads there. Player numbers are shown where a public server list reports them.</p>
+        <div id="chart-box" class="players-only">
+        <svg id="chart" class="chart" role="img" aria-label="Players online over the last 24 hours" viewBox="0 0 520 150" preserveAspectRatio="none"></svg>
+        <div class="chart__axis"><span id="axis-start">24 h ago</span><span id="axis-middle">12 h ago</span><span>now</span></div>
+        </div>
+        <p class="stats__note directory-only">Every project here has its own site, and the button in its row leads there.</p>
       </div>
     </section>
 

@@ -171,7 +171,6 @@ function row(server) {
     if (Number.isInteger(server.players)) {
       const count = el("div", "players__count");
       count.append(el("strong", "", number(server.players)));
-      if (server.servers > 1) count.append(el("span", "", ` on ${server.servers} servers`));
       players.append(count);
     } else {
       players.classList.add("is-empty");
@@ -212,20 +211,31 @@ function renderRows() {
   $("empty").hidden = list.length > 0;
 }
 
-function renderStats(data) {
+function renderStats(data, online) {
   const live = state.servers.filter((server) => !server.listed);
-  // Without live servers the page is a plain directory: no numbers, no chart.
+  const counted = state.servers.filter((server) => Number.isInteger(server.players));
+  // Without any number the page is a plain directory: no totals, no chart.
   document.body.classList.toggle("no-live", live.length === 0);
-  document.body.classList.toggle("no-players", !state.servers.some((server) => Number.isInteger(server.players)));
-  $("stat-servers-box").classList.toggle("stat--big", live.length === 0);
-  $("stat-servers-label").textContent = live.length === 0 ? "Projects listed" : "Servers";
+  document.body.classList.toggle("no-players", counted.length === 0);
+  $("stat-servers-box").classList.toggle("stat--big", counted.length === 0);
+  $("stat-servers-label").textContent = live.length === 0 ? (counted.length === 0 ? "Projects listed" : "Projects") : "Servers";
   for (const game of ["gta-v", "gta-sa"]) {
     $(`stat-${game}`).textContent = number(state.servers.filter((server) => server.game === game).length);
   }
-  $("stat-players").textContent = number(live.reduce((sum, server) => sum + server.players, 0));
+  $("stat-players").textContent = number(counted.reduce((sum, server) => sum + server.players, 0));
   $("stat-servers").textContent = number(state.servers.length);
-  $("stat-peak").textContent = data.peak_today ? number(data.peak_today) : "–";
-  drawChart(data.history_24h ?? []);
+
+  // The chart shows what was really measured over the last 24 hours.
+  const dayAgo = Date.now() - 24 * 3600_000;
+  const measured = (online.history ?? []).filter((point) => Date.parse(point.at) >= dayAgo);
+  const points = live.length ? (data.history_24h ?? []) : measured.map((point) => point.players);
+  const peak = live.length ? data.peak_today : Math.max(0, ...points);
+  $("stat-peak").textContent = peak ? number(peak) : "–";
+  drawChart(points);
+  const hours = live.length || measured.length < 2 ? 24 : Math.max(1, Math.round((Date.now() - Date.parse(measured[0].at)) / 3600_000));
+  $("axis-start").textContent = `${hours} h ago`;
+  $("axis-middle").textContent = hours >= 2 ? `${Math.round(hours / 2)} h ago` : "";
+  $("chart-box").hidden = points.length < 2;
 }
 
 function drawChart(points) {
@@ -287,12 +297,16 @@ async function load() {
   const directory = directoryResult.value ?? {};
   const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...server, listed: false }));
   const online = onlineResult.value ?? {};
-  const listed = (directory.projects ?? []).map((project) => {
+  const everyListed = (directory.projects ?? []).map((project) => {
     const count = online.counts?.[project.id];
-    return { ...project, listed: true, players: count?.players, servers: count?.servers };
+    return { ...project, listed: true, players: count?.players };
   });
+  // Only projects with a known number of players are shown. Should no number
+  // be known at all, the whole directory is shown instead of an empty page.
+  const withNumber = everyListed.filter((project) => Number.isInteger(project.players));
+  const listed = withNumber.length ? withNumber : everyListed;
   state.servers = [...live, ...listed];
-  renderStats(data);
+  renderStats(data, online);
   render();
 
   const notes = [];
@@ -310,7 +324,7 @@ async function load() {
     if (online.updated_at && listed.some((project) => Number.isInteger(project.players))) {
       const taken = new Date(online.updated_at).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
       notes.push(
-        `Player numbers of listed projects come from public server lists and were taken on ${taken}. They are refreshed a few times a day. A dash means that no public list reports the project.`,
+        `Player numbers come from public server lists and were taken on ${taken}. They are refreshed every hour. When a source does not answer, the last number is kept for up to two days. Projects without a public number are not shown.`,
       );
     }
   }

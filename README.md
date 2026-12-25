@@ -74,7 +74,7 @@ A mobile project is listed when it is built on a GTA game. Its platform is `Mobi
 
 ## Player counts of listed projects
 
-Four times a day the publish job runs `tools/online/collect.mjs`. It reads a public server list and writes `site/data/online.json`, which the page shows next to each project together with the time the numbers were taken.
+Every hour the publish job runs `tools/online/collect.mjs`. It reads a public server list and writes `site/data/online.json`, which the page shows next to each project together with the time the numbers were taken.
 
 A project is counted only when its entry names its servers:
 
@@ -82,9 +82,19 @@ A project is counted only when its entry names its servers:
 "online": { "source": "open.mp", "addresses": ["203.0.113.10:7777"] }
 ```
 
-Servers are matched by address and never by name, because anyone can give a server the name of a known project. Take the addresses from what the project itself publishes. Mirrors of one server are counted once. A project without a public source shows a dash.
+Servers are matched by address and never by name, because anyone can give a server the name of a known project. Take the addresses from what the project itself publishes. Mirrors of one server are counted once.
 
-The only source so far is the open.mp server list, which covers SA-MP and open.mp servers. When the list cannot be read, the numbers that are already published stay, with their own time.
+There are three sources:
+
+| `source` | What is read | The entry names |
+|---|---|---|
+| `open.mp` | The open.mp server list, which covers SA-MP and open.mp servers | `addresses` |
+| `mta` | The MTA master server list | `addresses` |
+| `fivem` | Each server's own public status, found through its Cfx.re join code | `codes` and `match` |
+
+A FiveM server is counted only when its name carries the text in `match`, so a join code that has moved to another server adds nothing. A server that does not answer is left out of the sum.
+
+The page shows only projects with a known number. When a source does not answer, a project keeps its last number, with the time it was taken, for up to two days. Each run also adds the total to a history of the last two days, kept in the same file, and the chart on the page draws the last 24 hours of it. The job reads the published file to carry both forward, so nothing is committed to the repository.
 
 Run the tests with `node --test tools/online/collect.test.mjs`.
 

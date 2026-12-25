@@ -7,9 +7,10 @@ on:
       - "site/**"
       - "tools/online/**"
       - ".github/workflows/bunny-sites.yml"
-  # Player counts of listed projects are refreshed four times a day.
+  # Player counts of listed projects are refreshed every hour, which also
+  # gives the chart one point an hour.
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 # Production deploys serialize across every ref; cancelling mid-upload would leave a half-written deploy directory behind.
