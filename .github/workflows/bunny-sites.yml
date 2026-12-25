@@ -29,6 +29,6 @@ jobs:
           site: "opentrack"
           directory: "site"
           api_key: ${{ secrets.BUNNYNET_API_KEY }}
-          # The site was created with this version. The older tool that the
-          # action uses by default cannot read its storage and finds no site.
+          # Pinned, so that a publish does not change when the default of the
+          # action does.
           cli_version: "0.25.1"
