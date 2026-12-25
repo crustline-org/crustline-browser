@@ -64,6 +64,12 @@ Each entry has `id`, `name`, `game` (`gta-sa`, `gta-v` or `gta-vi`), `platform`,
 
 Only `https` links are shown.
 
+### Pictures
+
+A project may have a small picture: the icon or the preview picture that it publishes on its own site. The picture is stored in `site/assets/projects/` as a 104 pixel square and served from this site. `image_source` in the entry records where it came from. Names and logos belong to their projects, and the page says so.
+
+`node tools/pictures/fetch.mjs` fetches the candidates into `out/raw/`. Look at each one before adding it. Leave out a picture that is blurred, cropped badly or not a logo; the page then shows the initials of the project. A site that refuses the request is left alone.
+
 A mobile project is listed when it is built on a GTA game. Its platform is `Mobile`. A mobile game with a world of its own is not a GTA server and stays out.
 
 ## Player counts of listed projects
@@ -152,6 +158,7 @@ Each publish stamps the addresses of the script and the styles in `site/index.ht
 | `site/assets/styles.css` | The look: near black, bronze and warm white |
 | `site/assets/app.js` | Loading, filtering and rendering |
 | `site/data/projects.json` | Listed projects with links to their own sites |
+| `tools/pictures/` | Fetches candidate pictures of listed projects |
 | `tools/online/` | Collects player counts of listed projects |
 | `site/data/servers.sample.json` | Sample data for trying the live view |
 | `collector/` | The program that writes the data from real Hubs |
