@@ -1,19 +1,19 @@
-# GTA server monitoring
+# OpenTrack
 
-A public list of GTA multiplayer servers that are online right now. It is an independent hub on the open Crustline network and is not part of the Crustline project site.
+OpenTrack is a public list of GTA multiplayer servers that are online right now. It is an independent hub on the open Crustline network and is not part of the Crustline project site.
 
 ![The server list on a desktop screen](docs/preview-desktop.png)
 
 ## Status
 
-This is the first working page. It reads its data from one JSON file, and that file holds sample servers. The service that fills it from real Hubs does not exist yet.
+The page and the collector work. The page reads its data from one JSON file. Out of the box that file holds sample servers. The [collector](#collector) writes the same file from real Hubs.
 
 ## Running
 
 The page is plain HTML, CSS and JavaScript with no build step. Any static file server works:
 
 ```sh
-python3 -m http.server 8080
+python3 -m http.server 8080 --directory site
 ```
 
 Then open <http://localhost:8080>.
@@ -29,13 +29,13 @@ Then open <http://localhost:8080>.
 
 ## Data
 
-`index.html` names the data source in `data-api` on the `<html>` element. The response is one JSON object:
+`site/index.html` names the data source in `data-api` on the `<html>` element. The response is one JSON object:
 
 | Field | Meaning |
 |---|---|
-| `updated_at` | When the data was collected, in ISO 8601 |
+| `updated_at` | When the data was collected: Unix time in milliseconds, or ISO 8601 |
 | `peak_today` | The highest number of players online today |
-| `history_24h` | Players online over the last 24 hours, oldest first |
+| `history_24h` | Players online over the last 24 hours, one value for each half hour, oldest first |
 | `servers` | The servers that are online |
 
 Each server has:
@@ -49,15 +49,79 @@ Each server has:
 | `players`, `max_players` | Players online and the limit |
 | `uptime_days` | Days in a row the server has stayed online |
 | `image` | The address of a small square picture, or `null` |
-| `address` | `host:port`, copied when a player presses Connect |
+| `address` | `host:port`, copied when a player presses Connect, or `null` |
 | `connect_url` | A link that opens the game, or `null` |
+
+## Collector
+
+The collector is a small program in `collector/`. Every minute it reads the catalogs of the Hubs you name, verifies each announcement, and writes `site/data/servers.json`. The Hubs are not trusted: a Hub can neither add a server nor change one.
+
+```sh
+cd collector
+cp collector.example.toml collector.toml   # then fill it in
+cargo run --release -- --config collector.toml
+```
+
+Then point the page at the result: set `data-api="data/servers.json"` in `site/index.html`.
+
+Building needs Rust 1.89 or later and read access to the `crustline-core` repository, from which the collector takes the code that reads and verifies Hubs.
+
+To run it on a server, build one program that carries all its libraries and install it as a service. The unit file [`deploy/opentrack-collector.service`](deploy/opentrack-collector.service) lists the commands. The service opens no ports, runs as its own user and may use at most 128 MB of memory.
+
+```sh
+rustup target add x86_64-unknown-linux-musl
+cargo build --release --locked --target x86_64-unknown-linux-musl
+```
+
+| Shown on the page | Where it comes from |
+|---|---|
+| Name, players, player limit, address | The announcement that the server signs |
+| Game and platform | The game identifier of the announcement, through the `[games]` table of the configuration |
+| Mode, tags, picture, connect link | The `[servers]` table of the configuration, by ServerID. The network does not carry them yet |
+| Uptime in days | Counted by the collector, from the moment it first saw the server |
+| Online | A server is listed while its announcement is valid. Servers that stopped announcing disappear |
+
+Things to know:
+
+- Uptime starts at zero when the collector first sees a server, and again after the server was missing for longer than `grace_minutes`.
+- The collector keeps its memory in the file named by `state`. Without that file every uptime starts again.
+- If no Hub answers, the collector leaves the last list in place.
+- A server with a game identifier that is not in `[games]` is not shown.
+
+## Publishing
+
+The site is hosted at [bunny.net](https://bunny.net) under the address <https://opentrack.online>. Every change of `site/` on `main` is published by the workflow in `.github/workflows/bunny-sites.yml`. It can also be started by hand from the Actions tab.
+
+Only the `site/` folder is published. The collector and the documentation stay in the repository.
+
+One-time setup, done with the [bunny.net command line tool](https://docs.bunny.net/cli):
+
+```sh
+bunny login
+bunny sites create opentrack
+bunny sites domains add opentrack.online   # prints the DNS record to create
+bunny sites domains ssl opentrack.online   # once the DNS record resolves
+gh secret set BUNNYNET_API_KEY             # the key that the workflow uses
+```
+
+To go back to the previous version of the site:
+
+```sh
+bunny sites deployments publish --previous
+```
+
+The published site shows the sample servers until the collector runs somewhere and the page is pointed at its output.
 
 ## Structure
 
 | File | Purpose |
 |---|---|
-| `index.html` | The page |
-| `assets/styles.css` | The look: near black, bronze and warm white |
-| `assets/app.js` | Loading, filtering and rendering |
-| `data/servers.sample.json` | Sample data |
+| `site/index.html` | The page |
+| `site/assets/styles.css` | The look: near black, bronze and warm white |
+| `site/assets/app.js` | Loading, filtering and rendering |
+| `site/data/servers.sample.json` | Sample data |
+| `collector/` | The program that writes the data from real Hubs |
+| `.github/workflows/bunny-sites.yml` | Publishes `site/` when `main` changes |
+| `bunny.jsonc` | The name of the site at bunny.net and the folder to publish |
+| `deploy/` | The service file for running the collector on a server |
 | `docs/` | Screenshots of the page on a desktop and on a phone |

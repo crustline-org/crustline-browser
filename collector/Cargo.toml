@@ -1,0 +1,30 @@
+[package]
+name = "crustline-browser-collector"
+description = "Reads Crustline Hubs and writes the server list that the monitoring page shows"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[[bin]]
+name = "collector"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crustline-client = { git = "https://github.com/crustline-org/crustline-core", rev = "41c7b0037d32328dd50d67f526037be506188b40" }
+crustline-core = { git = "https://github.com/crustline-org/crustline-core", rev = "41c7b0037d32328dd50d67f526037be506188b40" }
+crustline-net = { git = "https://github.com/crustline-org/crustline-core", rev = "41c7b0037d32328dd50d67f526037be506188b40" }
+hex = "0.4.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "signal"] }
+toml = "0.8"
+
+# Elliptic curve arithmetic is unusably slow without optimisation.
+[profile.dev.package.curve25519-dalek]
+opt-level = 3
