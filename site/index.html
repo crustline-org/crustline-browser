@@ -17,7 +17,7 @@
   <header class="top">
     <div class="wrap top__row">
       <a class="brand" href="./">
-        <svg class="brand__mark" aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#B07A3C"/><path d="M8 10h16M8 16h16M8 22h9" stroke="#151515" stroke-width="3" stroke-linecap="round"/></svg>
+        <svg class="brand__mark" aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#B07A3C"/><path d="M8 10h16M8 16h16M8 22h9" stroke="#17140f" stroke-width="3" stroke-linecap="round"/></svg>
         <span class="brand__name" data-site-name>OpenTrack</span>
       </a>
       <nav class="nav" aria-label="Main">
@@ -26,7 +26,7 @@
       </nav>
       <label class="visually-hidden" for="locale" data-i18n="language_switch">Interface language</label>
       <select class="select select--quiet" id="locale"></select>
-      <a class="button button--outline" href="#owners" data-i18n="add_server">Add your server</a>
+      <a class="button button--outline top__add" href="#owners" data-i18n="add_server">Add your server</a>
     </div>
   </header>
 
@@ -60,13 +60,13 @@
 
     <section class="wrap list" id="servers">
       <div class="tabs" role="tablist" aria-label="Game" data-i18n-aria="games_label" id="game-tabs"></div>
-      <div class="filters">
-        <div class="filter" id="platform-filter"><span class="label" data-i18n="filter_platform">Platform</span></div>
-        <div class="filter" id="mode-filter"><span class="label" data-i18n="filter_mode">Mode</span></div>
-      </div>
-      <div class="filters">
-        <div class="filter"><label class="label" for="language" data-i18n="filter_language">Language</label><select class="select" id="language"></select></div>
-        <div class="filter"><label class="label" for="sort" data-i18n="sort_label">Sort</label><select class="select" id="sort"></select></div>
+      <div class="toolbar">
+        <div class="filter filter--chips" id="platform-filter"><span class="label" data-i18n="filter_platform">Platform</span></div>
+        <div class="filter filter--chips" id="mode-filter"><span class="label" data-i18n="filter_mode">Mode</span></div>
+        <div class="toolbar__menus">
+          <div class="filter"><label class="label" for="language" data-i18n="filter_language">Language</label><select class="select" id="language"></select></div>
+          <div class="filter"><label class="label" for="sort" data-i18n="sort_label">Sort</label><select class="select" id="sort"></select></div>
+        </div>
       </div>
       <div class="table-box">
         <table class="servers">
