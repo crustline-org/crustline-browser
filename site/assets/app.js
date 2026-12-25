@@ -7,6 +7,8 @@
 
 const API_URL = document.documentElement.dataset.api;
 const DIRECTORY_URL = document.documentElement.dataset.directory;
+// Player counts of listed projects, collected a few times a day.
+const ONLINE_URL = document.documentElement.dataset.online;
 const REFRESH_MS = 60_000;
 
 const GAMES = [
@@ -116,7 +118,7 @@ function websiteLink(server) {
 
 function dash() {
   const mark = el("span", "dash", "–");
-  mark.append(el("span", "visually-hidden", "not tracked"));
+  mark.append(el("span", "visually-hidden", "not known"));
   return mark;
 }
 
@@ -165,8 +167,16 @@ function row(server) {
   const players = el("td", "cell-players");
   const uptime = el("td", "num uptime cell-uptime");
   if (server.listed) {
-    // Nobody measures a listed project, so no number is shown for it.
-    players.append(dash());
+    // A listed project shows a number only when a public list reports it.
+    if (Number.isInteger(server.players)) {
+      const count = el("div", "players__count");
+      count.append(el("strong", "", number(server.players)));
+      if (server.servers > 1) count.append(el("span", "", ` on ${server.servers} servers`));
+      players.append(count);
+    } else {
+      players.classList.add("is-empty");
+      players.append(dash());
+    }
     uptime.append(dash());
   } else {
     const playersBox = el("div", "players");
@@ -189,9 +199,14 @@ function row(server) {
 }
 
 function renderRows() {
-  // Live servers come first, by players. Listed projects follow, by name.
+  // Live servers come first. Then everything with a known number, by players.
+  // Projects without a number follow, by name.
+  const known = (server) => Number.isInteger(server.players);
   const list = filtered().sort(
-    (a, b) => Number(a.listed) - Number(b.listed) || (a.listed ? a.name.localeCompare(b.name) : b.players - a.players),
+    (a, b) =>
+      Number(a.listed) - Number(b.listed) ||
+      Number(known(b)) - Number(known(a)) ||
+      (known(a) ? b.players - a.players : a.name.localeCompare(b.name)),
   );
   $("rows").replaceChildren(...list.map(row));
   $("empty").hidden = list.length > 0;
@@ -201,6 +216,7 @@ function renderStats(data) {
   const live = state.servers.filter((server) => !server.listed);
   // Without live servers the page is a plain directory: no numbers, no chart.
   document.body.classList.toggle("no-live", live.length === 0);
+  document.body.classList.toggle("no-players", !state.servers.some((server) => Number.isInteger(server.players)));
   $("stat-servers-box").classList.toggle("stat--big", live.length === 0);
   $("stat-servers-label").textContent = live.length === 0 ? "Projects listed" : "Servers";
   for (const game of ["gta-v", "gta-sa"]) {
@@ -257,9 +273,10 @@ async function fetchJson(url) {
 
 async function load() {
   // Either source may be missing or fail. The page shows what it could read.
-  const [liveResult, directoryResult] = await Promise.allSettled([
+  const [liveResult, directoryResult, onlineResult] = await Promise.allSettled([
     API_URL ? fetchJson(API_URL) : Promise.resolve({}),
     DIRECTORY_URL ? fetchJson(DIRECTORY_URL) : Promise.resolve({}),
+    ONLINE_URL ? fetchJson(ONLINE_URL) : Promise.resolve({}),
   ]);
   if (liveResult.status === "rejected" && directoryResult.status === "rejected") {
     $("status").textContent = "The server list could not be loaded. It will be tried again in a minute.";
@@ -269,7 +286,11 @@ async function load() {
   const data = liveResult.value ?? {};
   const directory = directoryResult.value ?? {};
   const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...server, listed: false }));
-  const listed = (directory.projects ?? []).map((project) => ({ ...project, listed: true }));
+  const online = onlineResult.value ?? {};
+  const listed = (directory.projects ?? []).map((project) => {
+    const count = online.counts?.[project.id];
+    return { ...project, listed: true, players: count?.players, servers: count?.servers };
+  });
   state.servers = [...live, ...listed];
   renderStats(data);
   render();
@@ -284,8 +305,14 @@ async function load() {
       ? ` Links were checked on ${new Date(`${directory.checked_on}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.`
       : "";
     notes.push(
-      `Projects with a Website button are listed by OpenTrack. They are independent and are not connected to OpenTrack, and their players are not counted here.${checked}`,
+      `Projects with a Website button are listed by OpenTrack. They are independent and are not connected to OpenTrack.${checked}`,
     );
+    if (online.updated_at && listed.some((project) => Number.isInteger(project.players))) {
+      const taken = new Date(online.updated_at).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+      notes.push(
+        `Player numbers of listed projects come from public server lists and were taken on ${taken}. They are refreshed a few times a day. A dash means that no public list reports the project.`,
+      );
+    }
   }
   $("status").textContent = notes.join(" ");
 }

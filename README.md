@@ -66,6 +66,22 @@ Only `https` links are shown.
 
 A mobile project is listed when it is built on a GTA game. Its platform is `Mobile`. A mobile game with a world of its own is not a GTA server and stays out.
 
+## Player counts of listed projects
+
+Four times a day the publish job runs `tools/online/collect.mjs`. It reads a public server list and writes `site/data/online.json`, which the page shows next to each project together with the time the numbers were taken.
+
+A project is counted only when its entry names its servers:
+
+```json
+"online": { "source": "open.mp", "addresses": ["203.0.113.10:7777"] }
+```
+
+Servers are matched by address and never by name, because anyone can give a server the name of a known project. Take the addresses from what the project itself publishes. Mirrors of one server are counted once. A project without a public source shows a dash.
+
+The only source so far is the open.mp server list, which covers SA-MP and open.mp servers. When the list cannot be read, the numbers that are already published stay, with their own time.
+
+Run the tests with `node --test tools/online/collect.test.mjs`.
+
 ## Collector
 
 The collector is a small program in `collector/`. Every minute it reads the catalogs of the Hubs you name, verifies each announcement, and writes `site/data/servers.json`. The Hubs are not trusted: a Hub can neither add a server nor change one.
@@ -136,6 +152,7 @@ Each publish stamps the addresses of the script and the styles in `site/index.ht
 | `site/assets/styles.css` | The look: near black, bronze and warm white |
 | `site/assets/app.js` | Loading, filtering and rendering |
 | `site/data/projects.json` | Listed projects with links to their own sites |
+| `tools/online/` | Collects player counts of listed projects |
 | `site/data/servers.sample.json` | Sample data for trying the live view |
 | `collector/` | The program that writes the data from real Hubs |
 | `.github/workflows/bunny-sites.yml` | Publishes `site/` when `main` changes |

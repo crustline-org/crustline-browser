@@ -5,7 +5,11 @@ on:
     # The collector and the documentation are not part of the published site.
     paths:
       - "site/**"
+      - "tools/online/**"
       - ".github/workflows/bunny-sites.yml"
+  # Player counts of listed projects are refreshed four times a day.
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 # Production deploys serialize across every ref; cancelling mid-upload would leave a half-written deploy directory behind.
@@ -21,6 +25,15 @@ jobs:
       deployments: write # records the deploy in the repo's Environments
     steps:
       - uses: actions/checkout@v7
+        with:
+          # A scheduled run starts from the default branch. The site is always
+          # published from main.
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Count players of listed projects
+        run: node tools/online/collect.mjs
 
       # No build step: static files deploy as-is.
 
@@ -28,8 +41,9 @@ jobs:
       # for each publish makes every visitor load the files that match the page.
       - name: Stamp asset addresses with this commit
         run: |
-          sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" site/index.html
-          grep -c "?v=${GITHUB_SHA::8}" site/index.html
+          STAMP=$(git rev-parse --short=8 HEAD)
+          sed -i "s/?v=dev/?v=${STAMP}/g" site/index.html
+          grep -c "?v=${STAMP}" site/index.html
       - uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
         with:
           site: "opentrack"
