@@ -136,7 +136,17 @@
       "tags": [
         "Russian"
       ],
-      "website": "https://adv-rp.com/"
+      "website": "https://adv-rp.com/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "185.169.134.156:7777",
+          "185.169.134.157:7777",
+          "185.169.134.237:7777",
+          "185.169.134.238:7777",
+          "185.169.134.239:7777"
+        ]
+      }
     },
     {
       "id": "listed-red-county-roleplay",
@@ -158,7 +168,13 @@
       "tags": [
         "English"
       ],
-      "website": "https://sa-mp.im/"
+      "website": "https://sa-mp.im/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "5.39.202.194:7777"
+        ]
+      }
     },
     {
       "id": "listed-lawless-roleplay",
@@ -169,7 +185,13 @@
       "tags": [
         "English"
       ],
-      "website": "https://lawlessrp.com/"
+      "website": "https://lawlessrp.com/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "217.182.36.95:7777"
+        ]
+      }
     },
     {
       "id": "listed-crazybob-s-cops-and-robbers",
@@ -191,7 +213,13 @@
       "tags": [
         "English"
       ],
-      "website": "https://uifserver.net/"
+      "website": "https://uifserver.net/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "94.23.145.137:7776"
+        ]
+      }
     },
     {
       "id": "listed-convoy-trucking",
@@ -202,7 +230,13 @@
       "tags": [
         "English"
       ],
-      "website": "https://convoytrucking.net/"
+      "website": "https://convoytrucking.net/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "51.254.130.14:7777"
+        ]
+      }
     },
     {
       "id": "listed-cit",
@@ -269,7 +303,13 @@
       "tags": [
         "Russian"
       ],
-      "website": "https://evolve-rp.ru/"
+      "website": "https://evolve-rp.ru/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "185.169.134.67:7777"
+        ]
+      }
     },
     {
       "id": "listed-rodina-rp",
@@ -326,7 +366,13 @@
         "Romanian",
         "English"
       ],
-      "website": "https://b-zone.ro/"
+      "website": "https://b-zone.ro/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "188.212.101.20:7777"
+        ]
+      }
     },
     {
       "id": "listed-bugged-ro",
@@ -337,7 +383,13 @@
       "tags": [
         "Romanian"
       ],
-      "website": "https://bugged.ro/"
+      "website": "https://bugged.ro/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "149.202.88.200:7777"
+        ]
+      }
     },
     {
       "id": "listed-welcome-to-los-santos",
@@ -349,7 +401,19 @@
         "Czech",
         "English"
       ],
-      "website": "https://gta-mp.cz/"
+      "website": "https://gta-mp.cz/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "178.32.234.18:7777",
+          "178.32.234.16:7777",
+          "176.31.198.245:7777",
+          "178.32.234.17:7777",
+          "54.36.85.10:7777",
+          "54.36.85.11:7777",
+          "178.63.13.150:7777"
+        ]
+      }
     },
     {
       "id": "listed-ffs-gaming",
@@ -593,7 +657,13 @@
       "tags": [
         "Russian"
       ],
-      "website": "https://samp-rp.ru/"
+      "website": "https://samp-rp.ru/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "5.252.33.202:7777"
+        ]
+      }
     },
     {
       "id": "listed-gambit-role-play",
@@ -604,7 +674,13 @@
       "tags": [
         "Russian"
       ],
-      "website": "https://gambit-rp.com/"
+      "website": "https://gambit-rp.com/",
+      "online": {
+        "source": "open.mp",
+        "addresses": [
+          "85.234.65.36:7777"
+        ]
+      }
     },
     {
       "id": "listed-brasil-roleplay",

@@ -63,7 +63,7 @@ a:hover { color: #e3b67c; }
 .directory-only { display: none; }
 .no-live .directory-only { display: revert; }
 .no-live .stat.directory-only { display: flex; }
-.no-live .live-only, .no-live .servers .cell-players, .no-live .servers .cell-uptime { display: none; }
+.no-live .live-only, .no-live .servers .cell-uptime, .no-players .servers .cell-players { display: none; }
 .no-live .stats { justify-content: center; }
 .dash { color: var(--muted); }
 .chart { width: 100%; height: 150px; display: block; }
@@ -135,6 +135,6 @@ a:hover { color: #e3b67c; }
   .servers tbody .cell-players { order: 3; }
   .servers tbody .cell-connect { order: 4; }
   .servers tbody .cell-uptime { text-align: right !important; align-self: center; }
-  .no-live .servers tbody .cell-players, .no-live .servers tbody .cell-uptime { display: none; }
+  .no-live .servers tbody .cell-uptime, .no-players .servers tbody .cell-players, .servers tbody .cell-players.is-empty { display: none; }
   .servers .button { width: 100%; min-height: 48px; font-size: 15px; }
 }
