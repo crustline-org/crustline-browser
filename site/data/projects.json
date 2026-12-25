@@ -308,11 +308,11 @@
       "id": "listed-black-russia",
       "name": "Black Russia",
       "game": "gta-sa",
-      "platform": "CRMP",
+      "platform": "Mobile",
       "mode": "Roleplay",
       "tags": [
         "Russian",
-        "mobile"
+        "built on GTA San Andreas"
       ],
       "website": "https://blackrussia.online/"
     },
@@ -640,6 +640,18 @@
         "Turkish"
       ],
       "website": "https://uniquerpg.com/"
+    },
+    {
+      "id": "listed-grand-mobile",
+      "name": "Grand Mobile",
+      "game": "gta-sa",
+      "platform": "Mobile",
+      "mode": "Roleplay",
+      "tags": [
+        "English",
+        "built on GTA San Andreas"
+      ],
+      "website": "https://grnd.gg/"
     }
   ]
 }

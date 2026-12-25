@@ -64,6 +64,8 @@ Each entry has `id`, `name`, `game` (`gta-sa`, `gta-v` or `gta-vi`), `platform`,
 
 Only `https` links are shown.
 
+A mobile project is listed when it is built on a GTA game. Its platform is `Mobile`. A mobile game with a world of its own is not a GTA server and stays out.
+
 ## Collector
 
 The collector is a small program in `collector/`. Every minute it reads the catalogs of the Hubs you name, verifies each announcement, and writes `site/data/servers.json`. The Hubs are not trusted: a Hub can neither add a server nor change one.
