@@ -55,6 +55,9 @@ let number = new Intl.NumberFormat(state.locale).format;
 let languageNames = new Intl.DisplayNames([state.locale], { type: "language" });
 let preferred = preferredLanguages(navigator.languages, saved.get("locale"));
 
+// The largest number of players among the rows on the page.
+let largest = 0;
+
 const $ = (id) => document.getElementById(id);
 
 function el(tag, className, text) {
@@ -252,21 +255,30 @@ function row(server) {
   box.append(serverImage(server), text);
   name.append(box);
 
-  const game = el("td");
+  const game = el("td", "cell-game");
   const gameBox = el("div", "game");
   gameBox.append(el("span", "game__name", gameName(server.game)), el("span", "game__platform", server.platform));
   game.append(gameBox);
 
-  const mode = el("td", "cell-mode", server.mode);
+  const mode = el("td", "cell-mode");
+  mode.append(el("span", "pill", server.mode));
 
   const players = el("td", "cell-players");
   const uptime = el("td", "num uptime cell-uptime");
   if (server.listed) {
     // A listed project shows a number only when a public list reports it.
     if (hasNumber(server)) {
+      // The bar compares the project with the largest one in the list.
+      const playersBox = el("div", "players");
       const count = el("div", "players__count");
       count.append(el("strong", "", number(server.players)));
-      players.append(count);
+      const bar = el("div", "players__bar");
+      bar.setAttribute("aria-hidden", "true");
+      const fill = el("i");
+      fill.style.width = `${Math.max(2, Math.round((server.players * 100) / Math.max(1, largest)))}%`;
+      bar.append(fill);
+      playersBox.append(count, bar);
+      players.append(playersBox);
     } else {
       players.classList.add("is-empty");
       players.append(dash());
@@ -302,6 +314,7 @@ function renderRows() {
     name: byName,
   };
   const list = filtered().sort(orders[state.sort]);
+  largest = Math.max(0, ...list.filter(hasNumber).map((server) => server.players));
   $("rows").replaceChildren(...list.map(row));
   $("empty").hidden = list.length > 0;
 }
@@ -350,7 +363,7 @@ function drawChart(points) {
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
     chart.append(node);
   };
-  add("path", { d: `M0,50H${width}M0,100H${width}`, stroke: "#323232", "stroke-width": 1 });
+  add("path", { d: `M0,50H${width}M0,100H${width}`, stroke: "#363026", "stroke-width": 1 });
   add("polygon", { points: `0,${height} ${line} ${width},${height}`, fill: "#B07A3C", "fill-opacity": 0.22 });
   add("polyline", { points: line, fill: "none", stroke: "#D09A57", "stroke-width": 2.5, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" });
 }
