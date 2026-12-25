@@ -103,7 +103,7 @@ There are three sources:
 
 A FiveM server is counted only when its name carries the text in `match`, so a join code that has moved to another server adds nothing. A server that does not answer is left out of the sum.
 
-The page shows only projects with a known number. When a source does not answer, a project keeps its last number, with the time it was taken, for up to two days. Each run also adds the total to a history of the last two days, kept in the same file, and the chart on the page draws the last 24 hours of it. The job reads the published file to carry both forward, so nothing is committed to the repository.
+The page shows every listed project. One without a known number comes after those with one and shows no number. When a source does not answer, a project keeps its last number, with the time it was taken, for up to two days. Each run also adds the total to a history of the last two days, kept in the same file, and the chart on the page draws the last 24 hours of it. The job reads the published file to carry both forward, so nothing is committed to the repository.
 
 Run the tests with `node --test tools/online/collect.test.mjs`.
 
