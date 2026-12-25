@@ -16,9 +16,9 @@ unsafe_code = "forbid"
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
-crustline-client = { git = "https://github.com/crustline-org/crustline-core", rev = "b92372b40eb5c19cee26f816c7e4383511528c7e" }
-crustline-core = { git = "https://github.com/crustline-org/crustline-core", rev = "b92372b40eb5c19cee26f816c7e4383511528c7e" }
-crustline-net = { git = "https://github.com/crustline-org/crustline-core", rev = "b92372b40eb5c19cee26f816c7e4383511528c7e" }
+crustline-client = { git = "https://github.com/crustline-org/crustline-core", rev = "41c7b0037d32328dd50d67f526037be506188b40" }
+crustline-core = { git = "https://github.com/crustline-org/crustline-core", rev = "41c7b0037d32328dd50d67f526037be506188b40" }
+crustline-net = { git = "https://github.com/crustline-org/crustline-core", rev = "41c7b0037d32328dd50d67f526037be506188b40" }
 hex = "0.4.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -1,0 +1,38 @@
+# systemd unit of the OpenTrack collector.
+#
+# Install:
+#   useradd --system --home-dir /opt/opentrack --shell /usr/sbin/nologin opentrack
+#   install -d -o opentrack -g opentrack /opt/opentrack /opt/opentrack/data
+#   install -m 755 collector /opt/opentrack/collector
+#   install -m 640 -o opentrack -g opentrack collector.toml /opt/opentrack/collector.toml
+#   install -m 644 opentrack-collector.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now opentrack-collector
+#
+# In collector.toml, set `output = "data/servers.json"` and `state = "state.json"`.
+
+[Unit]
+Description=OpenTrack collector: reads Crustline Hubs and writes the server list
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=opentrack
+Group=opentrack
+WorkingDirectory=/opt/opentrack
+ExecStart=/opt/opentrack/collector --config /opt/opentrack/collector.toml
+Restart=on-failure
+RestartSec=10
+
+# The collector reads Hubs and writes two files. It needs nothing else.
+MemoryMax=128M
+CPUQuota=25%
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/opt/opentrack
+RestrictAddressFamilies=AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

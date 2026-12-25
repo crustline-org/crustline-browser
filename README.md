@@ -66,6 +66,13 @@ Then point the page at the result: set `data-api="data/servers.json"` in `site/i
 
 Building needs Rust 1.89 or later and read access to the `crustline-core` repository, from which the collector takes the code that reads and verifies Hubs.
 
+To run it on a server, build one program that carries all its libraries and install it as a service. The unit file [`deploy/opentrack-collector.service`](deploy/opentrack-collector.service) lists the commands. The service opens no ports, runs as its own user and may use at most 128 MB of memory.
+
+```sh
+rustup target add x86_64-unknown-linux-musl
+cargo build --release --locked --target x86_64-unknown-linux-musl
+```
+
 | Shown on the page | Where it comes from |
 |---|---|
 | Name, players, player limit, address | The announcement that the server signs |
@@ -116,4 +123,5 @@ The published site shows the sample servers until the collector runs somewhere a
 | `collector/` | The program that writes the data from real Hubs |
 | `.github/workflows/bunny-sites.yml` | Publishes `site/` when `main` changes |
 | `bunny.jsonc` | The name of the site at bunny.net and the folder to publish |
+| `deploy/` | The service file for running the collector on a server |
 | `docs/` | Screenshots of the page on a desktop and on a phone |
