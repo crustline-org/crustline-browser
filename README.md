@@ -6,7 +6,7 @@ A public list of GTA multiplayer servers that are online right now. It is an ind
 
 ## Status
 
-This is the first working page. It reads its data from one JSON file, and that file holds sample servers. The service that fills it from real Hubs does not exist yet.
+The page and the collector work. The page reads its data from one JSON file. Out of the box that file holds sample servers. The [collector](#collector) writes the same file from real Hubs.
 
 ## Running
 
@@ -33,9 +33,9 @@ Then open <http://localhost:8080>.
 
 | Field | Meaning |
 |---|---|
-| `updated_at` | When the data was collected, in ISO 8601 |
+| `updated_at` | When the data was collected: Unix time in milliseconds, or ISO 8601 |
 | `peak_today` | The highest number of players online today |
-| `history_24h` | Players online over the last 24 hours, oldest first |
+| `history_24h` | Players online over the last 24 hours, one value for each half hour, oldest first |
 | `servers` | The servers that are online |
 
 Each server has:
@@ -49,8 +49,37 @@ Each server has:
 | `players`, `max_players` | Players online and the limit |
 | `uptime_days` | Days in a row the server has stayed online |
 | `image` | The address of a small square picture, or `null` |
-| `address` | `host:port`, copied when a player presses Connect |
+| `address` | `host:port`, copied when a player presses Connect, or `null` |
 | `connect_url` | A link that opens the game, or `null` |
+
+## Collector
+
+The collector is a small program in `collector/`. Every minute it reads the catalogs of the Hubs you name, verifies each announcement, and writes `data/servers.json`. The Hubs are not trusted: a Hub can neither add a server nor change one.
+
+```sh
+cd collector
+cp collector.example.toml collector.toml   # then fill it in
+cargo run --release -- --config collector.toml
+```
+
+Then point the page at the result: set `data-api="data/servers.json"` in `index.html`.
+
+Building needs Rust 1.89 or later and read access to the `crustline-core` repository, from which the collector takes the code that reads and verifies Hubs.
+
+| Shown on the page | Where it comes from |
+|---|---|
+| Name, players, player limit, address | The announcement that the server signs |
+| Game and platform | The game identifier of the announcement, through the `[games]` table of the configuration |
+| Mode, tags, picture, connect link | The `[servers]` table of the configuration, by ServerID. The network does not carry them yet |
+| Uptime in days | Counted by the collector, from the moment it first saw the server |
+| Online | A server is listed while its announcement is valid. Servers that stopped announcing disappear |
+
+Things to know:
+
+- Uptime starts at zero when the collector first sees a server, and again after the server was missing for longer than `grace_minutes`.
+- The collector keeps its memory in the file named by `state`. Without that file every uptime starts again.
+- If no Hub answers, the collector leaves the last list in place.
+- A server with a game identifier that is not in `[games]` is not shown.
 
 ## Structure
 
@@ -60,4 +89,5 @@ Each server has:
 | `assets/styles.css` | The look: near black, bronze and warm white |
 | `assets/app.js` | Loading, filtering and rendering |
 | `data/servers.sample.json` | Sample data |
+| `collector/` | The program that writes the data from real Hubs |
 | `docs/` | Screenshots of the page on a desktop and on a phone |

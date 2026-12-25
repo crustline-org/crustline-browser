@@ -1,0 +1,5 @@
+target/
+collector/collector.toml
+collector/state.json
+data/servers.json
+*.partial

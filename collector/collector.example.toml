@@ -1,0 +1,36 @@
+# Copy this file to collector.toml and fill it in.
+# Paths are relative to this file.
+
+# The identifier of the Crustline network, 16 hexadecimal digits.
+network = "0011223344556677"
+
+# Hubs to read. With a HubID after `#`, only that Hub is accepted.
+hubs = [
+    "https://192.0.2.1:8443#0000000000000000000000000000000000000000000000000000000000000000",
+]
+
+# The file that the page reads, and the memory of the collector.
+output = "../data/servers.json"
+state = "state.json"
+
+# How often the Hubs are read.
+interval_seconds = 60
+# How long a server may be missing before its uptime starts again.
+grace_minutes = 20
+
+# Which game identifiers the page shows, and under which game and platform.
+# These identifiers are examples: use the ones your servers announce.
+[games."org.example.gta-v.fivem"]
+game = "gta-v"
+platform = "FiveM"
+
+[games."org.example.gta-sa.mta"]
+game = "gta-sa"
+platform = "MTA"
+mode = "Freeroam"
+
+# What the network does not carry, by ServerID.
+[servers."0000000000000000000000000000000000000000000000000000000000000000"]
+mode = "Roleplay"
+tags = ["Serious RP", "whitelist"]
+image = "https://example.org/server.png"

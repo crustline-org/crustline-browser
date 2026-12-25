@@ -105,6 +105,8 @@ function connectButton(server) {
     link.href = server.connect_url;
     return link;
   }
+  // Without an address there is nothing to connect to.
+  if (!server.address) return "";
   const button = el("button", "button button--solid", "Connect");
   button.type = "button";
   button.addEventListener("click", async () => {
