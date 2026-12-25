@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countOpenMp } from "./collect.mjs";
+import { countFivem, countMta, countOpenMp, parseMtaList } from "./collect.mjs";
 
 const project = (id, addresses) => ({ id, online: { source: "open.mp", addresses } });
 
@@ -22,4 +22,49 @@ test("ignores a server that only carries the name", () => {
 test("leaves out projects without a source and broken numbers", () => {
   const list = [{ ip: "1.1.1.1:7777", hn: "A", pc: "many" }];
   assert.deepEqual(countOpenMp([{ id: "x" }, project("a", ["1.1.1.1:7777"])], list), {});
+});
+
+function mtaList(servers) {
+  const flags = 0x4 | 0x8 | 0x10 | 0x20;
+  const parts = [Buffer.from([0, 0, 0, 2]), Buffer.alloc(12)];
+  parts[1].writeUInt32BE(flags, 0);
+  parts[1].writeUInt32BE(servers.length, 8);
+  for (const [ip, port, players, name] of servers) {
+    const text = Buffer.from(name);
+    const entry = Buffer.alloc(2 + 4 + 2 + 2 + 2 + 1 + 3 + 1 + text.length + 1);
+    entry.writeUInt16BE(entry.length, 0);
+    Buffer.from(ip.split(".").map(Number).reverse()).copy(entry, 2);
+    entry.writeUInt16BE(port, 6);
+    entry.writeUInt16BE(players, 8);
+    entry.writeUInt16BE(100, 10);
+    entry[12] = 3;
+    entry.write("mta", 13);
+    entry[16] = text.length;
+    text.copy(entry, 17);
+    parts.push(entry);
+  }
+  parts.push(Buffer.from([0x12, 0x34, 0x56, 0x79]));
+  return Buffer.concat(parts);
+}
+
+test("reads the MTA list", () => {
+  const list = parseMtaList(mtaList([["10.20.30.40", 22003, 532, "Province #1"], ["10.20.30.41", 22003, 7, "Провинция #2"]]));
+  assert.deepEqual(list, [{ ip: "10.20.30.40:22003", hn: "Province #1", pc: 532 }, { ip: "10.20.30.41:22003", hn: "Провинция #2", pc: 7 }]);
+  const mta = { id: "p", online: { source: "mta", addresses: ["10.20.30.40:22003", "10.20.30.41:22003"] } };
+  assert.deepEqual(countMta([mta, project("a", ["10.20.30.40:22003"])], list), { p: { players: 539, servers: 2 } });
+});
+
+test("refuses an MTA list without its end marker", () => {
+  assert.throws(() => parseMtaList(Buffer.alloc(40)));
+});
+
+test("counts FiveM servers whose name matches and skips the rest", async () => {
+  const answers = { one: { hostname: "Grand Roleplay US 1", clients: 700 }, two: { hostname: "^1grand roleplay DE", clients: 50 }, moved: { hostname: "Somebody else", clients: 999 } };
+  const ask = async (code) => {
+    if (!answers[code]) throw new Error("no answer");
+    return answers[code];
+  };
+  const fivem = { id: "g", online: { source: "fivem", codes: ["one", "two", "moved", "down"], match: "Grand Roleplay" } };
+  assert.deepEqual(await countFivem([fivem, { id: "x" }], ask), { g: { players: 750, servers: 2 } });
+  assert.deepEqual(await countFivem([{ id: "n", online: { source: "fivem", codes: ["one"] } }], ask), {});
 });

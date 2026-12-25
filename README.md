@@ -84,7 +84,17 @@ A project is counted only when its entry names its servers:
 
 Servers are matched by address and never by name, because anyone can give a server the name of a known project. Take the addresses from what the project itself publishes. Mirrors of one server are counted once. A project without a public source shows a dash.
 
-The only source so far is the open.mp server list, which covers SA-MP and open.mp servers. When the list cannot be read, the numbers that are already published stay, with their own time.
+There are three sources:
+
+| `source` | What is read | The entry names |
+|---|---|---|
+| `open.mp` | The open.mp server list, which covers SA-MP and open.mp servers | `addresses` |
+| `mta` | The MTA master server list | `addresses` |
+| `fivem` | Each server's own public status, found through its Cfx.re join code | `codes` and `match` |
+
+A FiveM server is counted only when its name carries the text in `match`, so a join code that has moved to another server adds nothing. A server that does not answer is left out of the sum.
+
+A source that cannot be read leaves its projects without a number until the next run. When no source can be read, the numbers that are already published stay, with their own time.
 
 Run the tests with `node --test tools/online/collect.test.mjs`.
 
