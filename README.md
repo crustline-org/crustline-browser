@@ -1,6 +1,6 @@
-# GTA server monitoring
+# OpenTrack
 
-A public list of GTA multiplayer servers that are online right now. It is an independent hub on the open Crustline network and is not part of the Crustline project site.
+OpenTrack is a public list of GTA multiplayer servers that are online right now. It is an independent hub on the open Crustline network and is not part of the Crustline project site.
 
 ![The server list on a desktop screen](docs/preview-desktop.png)
 
