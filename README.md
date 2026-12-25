@@ -32,7 +32,7 @@ Then open <http://localhost:8080>.
 The interface is translated in `site/assets/i18n.js`. English is the base, and a text missing in another language falls back to it. To add a language, add one more block with the same keys.
 
 - The interface language comes from the browser's language list. The switch in the header overrides it, and the choice is remembered in the browser.
-- With the default sorting, projects in the visitor's languages come first, English ones second and the rest after them, each group by players online. A visitor whose browser language is Dutch, Swedish, Danish, Norwegian, Finnish or another one from a country where English is widely spoken sees English projects in the first group as well.
+- The default sorting is by players online. With the sorting "In my language first", projects in the visitor's languages come first, English ones second and the rest after them, each group by players online. A visitor whose browser language is Dutch, Swedish, Danish, Norwegian, Finnish or another one from a country where English is widely spoken sees English projects in the first group as well.
 - The language filter and the sorting menu sit above the table. Search matches language names too.
 - Nothing about the visitor is sent anywhere for this. Only the browser's own settings are read.
 
@@ -100,10 +100,12 @@ There are three sources:
 | `open.mp` | The open.mp server list, which covers SA-MP and open.mp servers | `addresses` |
 | `mta` | The MTA master server list | `addresses` |
 | `fivem` | Each server's own public status, found through its Cfx.re join code | `codes` and `match` |
+| `site` | The number the project shows on its own page | `url` and `pattern`, a regular expression with one group around the number |
+| `status` | The status file the project publishes for its launcher, summed over its servers | `url` |
 
 A FiveM server is counted only when its name carries the text in `match`, so a join code that has moved to another server adds nothing. A server that does not answer is left out of the sum.
 
-The page shows every listed project. One without a known number comes after those with one and shows no number. When a source does not answer, a project keeps its last number, with the time it was taken, for up to two days. Each run also adds the total to a history of the last two days, kept in the same file, and the chart on the page draws the last 24 hours of it. The job reads the published file to carry both forward, so nothing is committed to the repository.
+The page shows only projects with a known number. When a source does not answer, a project keeps its last number, with the time it was taken, for up to two days. Each run also adds the total to a history of the last two days, kept in the same file, and the chart on the page draws the last 24 hours of it. The job reads the published file to carry both forward, so nothing is committed to the repository.
 
 Run the tests with `node --test tools/online/collect.test.mjs`.
 

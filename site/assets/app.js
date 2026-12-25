@@ -44,7 +44,8 @@ const state = {
   platform: "all",
   mode: "all",
   language: "all",
-  sort: ["recommended", "players", "name"].includes(saved.get("sort")) ? saved.get("sort") : "recommended",
+  // By players unless the visitor chose another order.
+  sort: ["recommended", "players", "name"].includes(saved.get("sort")) ? saved.get("sort") : "players",
   query: "",
   locale: pickLocale([saved.get("locale"), ...navigator.languages]),
 };
@@ -94,7 +95,7 @@ function applyLocale() {
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
   for (const node of document.querySelectorAll("[data-i18n-placeholder]")) node.placeholder = t(node.dataset.i18nPlaceholder);
   for (const node of document.querySelectorAll("[data-i18n-aria]")) node.setAttribute("aria-label", t(node.dataset.i18nAria));
-  fillSelect($("sort"), [["recommended", t("sort_recommended")], ["players", t("sort_players")], ["name", t("sort_name")]], state.sort);
+  fillSelect($("sort"), [["players", t("sort_players")], ["recommended", t("sort_recommended")], ["name", t("sort_name")]], state.sort);
 }
 
 function fillSelect(select, options, value) {
@@ -423,9 +424,10 @@ async function load() {
   const online = onlineResult.value ?? {};
   const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...server, listed: false }));
   const everyListed = (directory.projects ?? []).map((project) => ({ ...project, listed: true, players: online.counts?.[project.id]?.players }));
-  // Every listed project is shown. One without a public number of players
-  // comes after those with one and shows no number.
-  const listed = everyListed;
+  // Only projects with a known number of players are shown. Should no number
+  // be known at all, the whole directory is shown instead of an empty page.
+  const withNumber = everyListed.filter(hasNumber);
+  const listed = withNumber.length ? withNumber : everyListed;
   state.servers = [...live, ...listed];
   state.loaded = { data, directory, online, live, listed };
   renderAll();
