@@ -173,6 +173,17 @@ function renderLanguages() {
   fillSelect($("language"), [["all", t("all_languages")], ...codes.map((code) => [code, `${languageName(code)} (${counts.get(code)})`])], state.language);
 }
 
+/** A tile with the project's initials, in a color of its own taken from the name. */
+function initialsTile(name) {
+  const tile = el("span", "server__image", initials(name));
+  let hue = 0;
+  for (const letter of name) hue = (hue * 31 + letter.codePointAt(0)) % 360;
+  tile.style.background = `hsl(${hue} 32% 22%)`;
+  tile.style.color = `hsl(${hue} 55% 78%)`;
+  tile.setAttribute("aria-hidden", "true");
+  return tile;
+}
+
 function serverImage(server) {
   if (server.image) {
     const image = el("img", "server__image");
@@ -181,12 +192,10 @@ function serverImage(server) {
     image.loading = "lazy";
     image.width = image.height = 52;
     // A broken picture falls back to the initials.
-    image.addEventListener("error", () => image.replaceWith(el("span", "server__image", initials(server.name))));
+    image.addEventListener("error", () => image.replaceWith(initialsTile(server.name)));
     return image;
   }
-  const placeholder = el("span", "server__image", initials(server.name));
-  placeholder.setAttribute("aria-hidden", "true");
-  return placeholder;
+  return initialsTile(server.name);
 }
 
 /** A link to the project's own site. Only https addresses are accepted. */

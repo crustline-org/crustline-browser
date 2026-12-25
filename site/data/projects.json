@@ -69,6 +69,8 @@
       ],
       "tags": [],
       "website": "https://gta5grand.com/",
+      "image": "assets/projects/listed-grand-rp.png",
+      "image_source": "The server's own icon in the FiveM server list",
       "online": {
         "source": "fivem",
         "codes": [
@@ -646,6 +648,8 @@
       ],
       "tags": [],
       "website": "https://narco.gg/",
+      "image": "assets/projects/listed-narco-city.png",
+      "image_source": "The server's own icon in the FiveM server list",
       "online": {
         "source": "fivem",
         "codes": [
@@ -697,6 +701,8 @@
       ],
       "tags": [],
       "website": "https://atlanticrp.net/",
+      "image": "assets/projects/listed-atlanticrp.png",
+      "image_source": "The server's own icon in the FiveM server list",
       "online": {
         "source": "fivem",
         "codes": [
@@ -754,6 +760,8 @@
       ],
       "tags": [],
       "website": "https://betterside.eu/",
+      "image": "assets/projects/listed-betterside-roleplay.png",
+      "image_source": "The server's own icon in the FiveM server list",
       "online": {
         "source": "fivem",
         "codes": [
@@ -920,6 +928,8 @@
       ],
       "tags": [],
       "website": "https://samp-rp.ru/",
+      "image": "assets/projects/listed-samp-rp-ru.png",
+      "image_source": "The icon of the project's Discord server, linked from https://samp-rp.ru/",
       "online": {
         "source": "open.mp",
         "addresses": [
