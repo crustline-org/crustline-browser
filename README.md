@@ -126,6 +126,8 @@ bunny sites deployments publish --previous
 
 The published site shows the directory of listed projects. Live numbers appear once the collector runs somewhere and the page is pointed at its output.
 
+Each publish stamps the addresses of the script and the styles in `site/index.html` with the commit, so a returning visitor never runs an old script against a new page.
+
 ## Structure
 
 | File | Purpose |
