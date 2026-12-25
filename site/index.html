@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-api="data/servers.sample.json">
+<html lang="en" data-api="" data-directory="data/projects.json">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OpenTrack: GTA servers online right now</title>
-  <meta name="description" content="Every GTA multiplayer server that is online right now, ranked by players.">
+  <title>OpenTrack: GTA multiplayer servers</title>
+  <meta name="description" content="A list of GTA multiplayer servers for GTA San Andreas, GTA V and GTA VI, with links to the official site of each project.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -29,9 +29,9 @@
   <main>
     <section class="wrap hero">
       <div class="hero__text">
-        <p class="eyebrow"><span class="eyebrow__dot"></span>Live monitoring</p>
-        <h1>Every GTA server that is <em>online right now.</em></h1>
-        <p class="lead">Ranked by players, updated every minute. Pick a game, a platform and a mode, then connect.</p>
+        <p class="eyebrow"><span class="eyebrow__dot"></span>GTA multiplayer</p>
+        <h1>Find a GTA server <em>worth joining.</em></h1>
+        <p class="lead">Projects for GTA San Andreas, GTA V and GTA VI. Pick a game, a platform and a mode, then go to the project.</p>
         <form class="search" role="search" id="search-form">
           <label class="visually-hidden" for="search">Search servers</label>
           <input id="search" type="search" name="q" placeholder="Search by server name or tag" autocomplete="off">
@@ -40,12 +40,15 @@
       </div>
       <div class="panel stats" aria-live="polite">
         <div class="stats__row">
-          <div class="stat stat--big"><span class="label">Players online</span><span class="stat__value" id="stat-players">–</span></div>
-          <div class="stat"><span class="label">Servers</span><span class="stat__value" id="stat-servers">–</span></div>
-          <div class="stat"><span class="label">Peak today</span><span class="stat__value" id="stat-peak">–</span></div>
+          <div class="stat stat--big live-only"><span class="label">Players online</span><span class="stat__value" id="stat-players">–</span></div>
+          <div class="stat" id="stat-servers-box"><span class="label" id="stat-servers-label">Servers</span><span class="stat__value" id="stat-servers">–</span></div>
+          <div class="stat live-only"><span class="label">Peak today</span><span class="stat__value" id="stat-peak">–</span></div>
+          <div class="stat directory-only"><span class="label">GTA V</span><span class="stat__value" id="stat-gta-v">–</span></div>
+          <div class="stat directory-only"><span class="label">GTA San Andreas</span><span class="stat__value" id="stat-gta-sa">–</span></div>
         </div>
-        <svg id="chart" class="chart" role="img" aria-label="Players online over the last 24 hours" viewBox="0 0 520 150" preserveAspectRatio="none"></svg>
-        <div class="chart__axis"><span>24 h ago</span><span>12 h ago</span><span>now</span></div>
+        <svg id="chart" class="chart live-only" role="img" aria-label="Players online over the last 24 hours" viewBox="0 0 520 150" preserveAspectRatio="none"></svg>
+        <div class="chart__axis live-only"><span>24 h ago</span><span>12 h ago</span><span>now</span></div>
+        <p class="stats__note directory-only">Every project here has its own site, and the button in its row leads there. Live player numbers will appear for servers that join the open network.</p>
       </div>
     </section>
 
@@ -62,9 +65,9 @@
               <th scope="col">Server</th>
               <th scope="col">Game</th>
               <th scope="col">Mode</th>
-              <th scope="col">Players</th>
-              <th scope="col" class="num">Uptime</th>
-              <th scope="col"><span class="visually-hidden">Connect</span></th>
+              <th scope="col" class="cell-players">Players</th>
+              <th scope="col" class="num cell-uptime">Uptime</th>
+              <th scope="col"><span class="visually-hidden">Connect or open the site</span></th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
@@ -85,7 +88,7 @@
   <footer class="foot">
     <div class="wrap foot__row">
       <span>An independent hub on the open Crustline network. Not affiliated with the makers of the game or of the multiplayer platforms.</span>
-      <span>Only servers that are online appear in the list.</span>
+      <span>Listed projects are independent. OpenTrack does not run them and is not connected to them.</span>
     </div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

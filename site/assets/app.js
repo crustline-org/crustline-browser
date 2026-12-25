@@ -1,7 +1,12 @@
-// Server list: loads the monitoring data, then filters and renders it.
+// Server list: loads the data, then filters and renders it.
+//
+// There are two sources. The monitoring data holds servers that announce
+// themselves on the network, with live numbers. The directory holds projects
+// that OpenTrack lists by hand, with a link to their own site and no numbers.
 // The page never shows offline servers.
 
 const API_URL = document.documentElement.dataset.api;
+const DIRECTORY_URL = document.documentElement.dataset.directory;
 const REFRESH_MS = 60_000;
 
 const GAMES = [
@@ -98,7 +103,25 @@ function serverImage(server) {
   return placeholder;
 }
 
+/** A link to the project's own site. Only https addresses are accepted. */
+function websiteLink(server) {
+  if (!/^https:\/\//i.test(server.website ?? "")) return "";
+  const link = el("a", "button button--outline", "Website");
+  link.href = server.website;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.append(el("span", "visually-hidden", ` of ${server.name}, opens in a new tab`));
+  return link;
+}
+
+function dash() {
+  const mark = el("span", "dash", "–");
+  mark.append(el("span", "visually-hidden", "not tracked"));
+  return mark;
+}
+
 function connectButton(server) {
+  if (server.listed) return websiteLink(server);
   const safeLink = /^[a-z][a-z0-9+.-]*:/i.test(server.connect_url ?? "") && !/^(javascript|data|vbscript):/i.test(server.connect_url);
   if (safeLink) {
     const link = el("a", "button button--solid", "Connect");
@@ -140,18 +163,23 @@ function row(server) {
   const mode = el("td", "cell-mode", server.mode);
 
   const players = el("td", "cell-players");
-  const playersBox = el("div", "players");
-  const count = el("div", "players__count");
-  count.append(el("strong", "", number(server.players)), el("span", "", ` / ${number(server.max_players)}`));
-  const bar = el("div", "players__bar");
-  const fill = el("i");
-  fill.style.width = `${Math.min(100, Math.round((server.players * 100) / Math.max(1, server.max_players)))}%`;
-  bar.append(fill);
-  playersBox.append(count, bar);
-  players.append(playersBox);
-
   const uptime = el("td", "num uptime cell-uptime");
-  uptime.append(el("strong", "", number(server.uptime_days)), el("span", "", server.uptime_days === 1 ? " day" : " days"));
+  if (server.listed) {
+    // Nobody measures a listed project, so no number is shown for it.
+    players.append(dash());
+    uptime.append(dash());
+  } else {
+    const playersBox = el("div", "players");
+    const count = el("div", "players__count");
+    count.append(el("strong", "", number(server.players)), el("span", "", ` / ${number(server.max_players)}`));
+    const bar = el("div", "players__bar");
+    const fill = el("i");
+    fill.style.width = `${Math.min(100, Math.round((server.players * 100) / Math.max(1, server.max_players)))}%`;
+    bar.append(fill);
+    playersBox.append(count, bar);
+    players.append(playersBox);
+    uptime.append(el("strong", "", number(server.uptime_days)), el("span", "", server.uptime_days === 1 ? " day" : " days"));
+  }
 
   const connect = el("td", "cell-connect");
   connect.append(connectButton(server));
@@ -161,13 +189,24 @@ function row(server) {
 }
 
 function renderRows() {
-  const list = filtered().sort((a, b) => b.players - a.players);
+  // Live servers come first, by players. Listed projects follow, by name.
+  const list = filtered().sort(
+    (a, b) => Number(a.listed) - Number(b.listed) || (a.listed ? a.name.localeCompare(b.name) : b.players - a.players),
+  );
   $("rows").replaceChildren(...list.map(row));
   $("empty").hidden = list.length > 0;
 }
 
 function renderStats(data) {
-  $("stat-players").textContent = number(state.servers.reduce((sum, server) => sum + server.players, 0));
+  const live = state.servers.filter((server) => !server.listed);
+  // Without live servers the page is a plain directory: no numbers, no chart.
+  document.body.classList.toggle("no-live", live.length === 0);
+  $("stat-servers-box").classList.toggle("stat--big", live.length === 0);
+  $("stat-servers-label").textContent = live.length === 0 ? "Projects listed" : "Servers";
+  for (const game of ["gta-v", "gta-sa"]) {
+    $(`stat-${game}`).textContent = number(state.servers.filter((server) => server.game === game).length);
+  }
+  $("stat-players").textContent = number(live.reduce((sum, server) => sum + server.players, 0));
   $("stat-servers").textContent = number(state.servers.length);
   $("stat-peak").textContent = data.peak_today ? number(data.peak_today) : "–";
   drawChart(data.history_24h ?? []);
@@ -210,20 +249,45 @@ function toast(message) {
   toastTimer = setTimeout(() => (box.hidden = true), 3000);
 }
 
+async function fetchJson(url) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 async function load() {
-  try {
-    const response = await fetch(API_URL, { cache: "no-store" });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    state.servers = (data.servers ?? []).filter((server) => server.online !== false);
-    renderStats(data);
-    render();
-    const time = new Date(data.updated_at ?? Date.now()).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    $("status").textContent = `${data.sample ? "Sample data. " : ""}Updated at ${time}. Uptime is the number of days in a row a server has stayed online.`;
-  } catch (error) {
+  // Either source may be missing or fail. The page shows what it could read.
+  const [liveResult, directoryResult] = await Promise.allSettled([
+    API_URL ? fetchJson(API_URL) : Promise.resolve({}),
+    DIRECTORY_URL ? fetchJson(DIRECTORY_URL) : Promise.resolve({}),
+  ]);
+  if (liveResult.status === "rejected" && directoryResult.status === "rejected") {
     $("status").textContent = "The server list could not be loaded. It will be tried again in a minute.";
-    console.error(error);
+    console.error(liveResult.reason, directoryResult.reason);
+    return;
   }
+  const data = liveResult.value ?? {};
+  const directory = directoryResult.value ?? {};
+  const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...server, listed: false }));
+  const listed = (directory.projects ?? []).map((project) => ({ ...project, listed: true }));
+  state.servers = [...live, ...listed];
+  renderStats(data);
+  render();
+
+  const notes = [];
+  if (live.length) {
+    const time = new Date(data.updated_at ?? Date.now()).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    notes.push(`${data.sample ? "Sample data. " : ""}Updated at ${time}. Uptime is the number of days in a row a server has stayed online.`);
+  }
+  if (listed.length) {
+    const checked = directory.checked_on
+      ? ` Links were checked on ${new Date(`${directory.checked_on}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.`
+      : "";
+    notes.push(
+      `Projects with a Website button are listed by OpenTrack. They are independent and are not connected to OpenTrack, and their players are not counted here.${checked}`,
+    );
+  }
+  $("status").textContent = notes.join(" ");
 }
 
 $("search").addEventListener("input", (event) => {

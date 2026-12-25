@@ -58,6 +58,14 @@ a:hover { color: #e3b67c; }
 .stat--big { margin-right: auto; }
 .stat__value { font-weight: 800; font-size: 26px; line-height: 1; }
 .stat--big .stat__value { font-size: 56px; letter-spacing: -2px; }
+.stats__note { margin: 0; color: var(--muted); font-size: 15px; max-width: 460px; }
+/* The page is a plain directory while no server reports live numbers. */
+.directory-only { display: none; }
+.no-live .directory-only { display: revert; }
+.no-live .stat.directory-only { display: flex; }
+.no-live .live-only, .no-live .servers .cell-players, .no-live .servers .cell-uptime { display: none; }
+.no-live .stats { justify-content: center; }
+.dash { color: var(--muted); }
 .chart { width: 100%; height: 150px; display: block; }
 .chart__axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 
@@ -127,5 +135,6 @@ a:hover { color: #e3b67c; }
   .servers tbody .cell-players { order: 3; }
   .servers tbody .cell-connect { order: 4; }
   .servers tbody .cell-uptime { text-align: right !important; align-self: center; }
+  .no-live .servers tbody .cell-players, .no-live .servers tbody .cell-uptime { display: none; }
   .servers .button { width: 100%; min-height: 48px; font-size: 15px; }
 }
