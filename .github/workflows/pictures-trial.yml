@@ -1,0 +1,32 @@
+name: Fetch project pictures for review
+on:
+  push:
+    branches: [claude/project-thread-csoiik]
+    paths: ["tools/pictures/**", ".github/workflows/pictures-trial.yml"]
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node tools/pictures/fetch.mjs
+      - name: Make small square pictures
+        run: |
+          mkdir -p site/assets/projects
+          sudo apt-get install -y -qq imagemagick librsvg2-bin >/dev/null 2>&1 || true
+          for f in out/raw/*; do
+            n=$(basename "${f%.*}")
+            size=$(identify -format "%w\n" "${f}[0]" 2>/dev/null | sort -n | tail -1 || true)
+            echo "$n widest frame: $size"
+            convert "${f}[0]" -background none -resize 104x104^ -gravity center -extent 104x104 -strip "site/assets/projects/$n.png" 2>/dev/null || echo "not converted: $f"
+          done
+          cp out/sources.json site/assets/projects/sources.json
+      - name: Save the pictures to this branch for review
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/assets/projects
+          git commit -qm "Add project pictures for review"
+          git push -q
