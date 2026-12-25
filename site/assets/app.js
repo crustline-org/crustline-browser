@@ -1,15 +1,17 @@
-// Server list: loads the data, then filters and renders it.
+// Server list: loads the data, then filters, sorts and renders it in the
+// visitor's language.
 //
-// There are two sources. The monitoring data holds servers that announce
+// There are three sources. The monitoring data holds servers that announce
 // themselves on the network, with live numbers. The directory holds projects
-// that OpenTrack lists by hand, with a link to their own site and no numbers.
+// that OpenTrack lists by hand, with a link to their own site. The online file
+// holds the player counts of listed projects, collected every hour.
 // The page never shows offline servers.
 
-const API_URL = document.documentElement.dataset.api;
-const DIRECTORY_URL = document.documentElement.dataset.directory;
-// Player counts of listed projects, collected a few times a day.
-const ONLINE_URL = document.documentElement.dataset.online;
+import { LOCALES, languageRank, pickLocale, preferredLanguages, translator } from "./i18n.js";
+
+const { api: API_URL, directory: DIRECTORY_URL, online: ONLINE_URL } = document.documentElement.dataset;
 const REFRESH_MS = 60_000;
+const SVG = "http://www.w3.org/2000/svg";
 
 const GAMES = [
   { id: "gta-sa", name: "GTA San Andreas" },
@@ -17,10 +19,42 @@ const GAMES = [
   { id: "gta-vi", name: "GTA VI" },
 ];
 
-const state = { servers: [], game: "all", platform: "all", mode: "all", query: "" };
+// What the visitor chose stays in the browser and is sent nowhere.
+const saved = {
+  get(key) {
+    try {
+      return localStorage.getItem(`opentrack.${key}`);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(`opentrack.${key}`, value);
+    } catch {
+      // Private browsing may refuse storage. The choice then lasts for the visit.
+    }
+  },
+};
+
+const state = {
+  servers: [],
+  loaded: null,
+  game: "all",
+  platform: "all",
+  mode: "all",
+  language: "all",
+  sort: ["recommended", "players", "name"].includes(saved.get("sort")) ? saved.get("sort") : "recommended",
+  query: "",
+  locale: pickLocale([saved.get("locale"), ...navigator.languages]),
+};
+
+let t = translator(state.locale);
+let number = new Intl.NumberFormat(state.locale).format;
+let languageNames = new Intl.DisplayNames([state.locale], { type: "language" });
+let preferred = preferredLanguages(navigator.languages, saved.get("locale"));
+
 const $ = (id) => document.getElementById(id);
-const number = new Intl.NumberFormat("en-US").format;
-const SVG = "http://www.w3.org/2000/svg";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -33,8 +67,45 @@ function gameName(id) {
   return GAMES.find((game) => game.id === id)?.name ?? id;
 }
 
+function languageName(code) {
+  try {
+    const name = languageNames.of(code) ?? code;
+    return name.charAt(0).toLocaleUpperCase(state.locale) + name.slice(1);
+  } catch {
+    return code;
+  }
+}
+
 function initials(name) {
   return name.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
+}
+
+const hasNumber = (server) => Number.isInteger(server.players);
+
+/** Puts the texts of the chosen language into the page. */
+function applyLocale() {
+  t = translator(state.locale);
+  number = new Intl.NumberFormat(state.locale).format;
+  languageNames = new Intl.DisplayNames([state.locale], { type: "language" });
+  preferred = preferredLanguages(navigator.languages, saved.get("locale"));
+  document.documentElement.lang = state.locale;
+  document.title = t("title");
+  document.querySelector('meta[name="description"]').content = t("description");
+  for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
+  for (const node of document.querySelectorAll("[data-i18n-placeholder]")) node.placeholder = t(node.dataset.i18nPlaceholder);
+  for (const node of document.querySelectorAll("[data-i18n-aria]")) node.setAttribute("aria-label", t(node.dataset.i18nAria));
+  fillSelect($("sort"), [["recommended", t("sort_recommended")], ["players", t("sort_players")], ["name", t("sort_name")]], state.sort);
+}
+
+function fillSelect(select, options, value) {
+  select.replaceChildren(
+    ...options.map(([id, label]) => {
+      const option = el("option", "", label);
+      option.value = id;
+      return option;
+    }),
+  );
+  select.value = value;
 }
 
 /** Servers that pass every filter except the ones named in `skip`. */
@@ -44,8 +115,10 @@ function filtered(skip = []) {
     if (!skip.includes("game") && state.game !== "all" && server.game !== state.game) return false;
     if (!skip.includes("platform") && state.platform !== "all" && server.platform !== state.platform) return false;
     if (!skip.includes("mode") && state.mode !== "all" && server.mode !== state.mode) return false;
+    if (!skip.includes("language") && state.language !== "all" && !(server.languages ?? []).includes(state.language)) return false;
     if (query) {
-      const text = [server.name, ...(server.tags ?? []), server.platform, server.mode].join(" ").toLowerCase();
+      const languages = (server.languages ?? []).flatMap((code) => [code, languageName(code)]);
+      const text = [server.name, ...(server.tags ?? []), ...languages, server.platform, server.mode, gameName(server.game)].join(" ").toLowerCase();
       if (!text.includes(query)) return false;
     }
     return true;
@@ -55,7 +128,7 @@ function filtered(skip = []) {
 function renderTabs() {
   const box = $("game-tabs");
   box.replaceChildren();
-  const tabs = [{ id: "all", name: "All games" }, ...GAMES];
+  const tabs = [{ id: "all", name: t("all_games") }, ...GAMES];
   for (const tab of tabs) {
     const count = state.servers.filter((server) => tab.id === "all" || server.game === tab.id).length;
     const button = el("button", "tab", tab.name);
@@ -89,6 +162,17 @@ function renderChips(boxId, key, allLabel) {
   }
 }
 
+function renderLanguages() {
+  const counts = new Map();
+  for (const server of filtered(["language"])) for (const code of server.languages ?? []) counts.set(code, (counts.get(code) ?? 0) + 1);
+  if (state.language !== "all" && !counts.has(state.language)) state.language = "all";
+  // The visitor's own languages come first in the menu, then the rest by name.
+  const codes = [...counts.keys()].sort(
+    (a, b) => Number(preferred.includes(b)) - Number(preferred.includes(a)) || languageName(a).localeCompare(languageName(b), state.locale),
+  );
+  fillSelect($("language"), [["all", t("all_languages")], ...codes.map((code) => [code, `${languageName(code)} (${counts.get(code)})`])], state.language);
+}
+
 function serverImage(server) {
   if (server.image) {
     const image = el("img", "server__image");
@@ -108,17 +192,17 @@ function serverImage(server) {
 /** A link to the project's own site. Only https addresses are accepted. */
 function websiteLink(server) {
   if (!/^https:\/\//i.test(server.website ?? "")) return "";
-  const link = el("a", "button button--outline", "Website");
+  const link = el("a", "button button--outline", t("website"));
   link.href = server.website;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link.append(el("span", "visually-hidden", ` of ${server.name}, opens in a new tab`));
+  link.append(el("span", "visually-hidden", ` ${t("website_hint", { name: server.name })}`));
   return link;
 }
 
 function dash() {
   const mark = el("span", "dash", "–");
-  mark.append(el("span", "visually-hidden", "not known"));
+  mark.append(el("span", "visually-hidden", t("not_known")));
   return mark;
 }
 
@@ -126,20 +210,20 @@ function connectButton(server) {
   if (server.listed) return websiteLink(server);
   const safeLink = /^[a-z][a-z0-9+.-]*:/i.test(server.connect_url ?? "") && !/^(javascript|data|vbscript):/i.test(server.connect_url);
   if (safeLink) {
-    const link = el("a", "button button--solid", "Connect");
+    const link = el("a", "button button--solid", t("connect"));
     link.href = server.connect_url;
     return link;
   }
   // Without an address there is nothing to connect to.
   if (!server.address) return "";
-  const button = el("button", "button button--solid", "Connect");
+  const button = el("button", "button button--solid", t("connect"));
   button.type = "button";
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(server.address);
-      toast(`Address copied: ${server.address}`);
+      toast(t("copied", { address: server.address }));
     } catch {
-      toast(`Server address: ${server.address}`);
+      toast(t("address", { address: server.address }));
     }
   });
   return button;
@@ -153,7 +237,8 @@ function row(server) {
   const box = el("div", "server");
   const text = el("div", "server__text");
   text.append(el("span", "server__name", server.name));
-  if (server.tags?.length) text.append(el("span", "server__tags", server.tags.join(" · ")));
+  const details = [...(server.languages ?? []).map(languageName), ...(server.tags ?? [])];
+  if (details.length) text.append(el("span", "server__tags", details.join(" · ")));
   box.append(serverImage(server), text);
   name.append(box);
 
@@ -168,7 +253,7 @@ function row(server) {
   const uptime = el("td", "num uptime cell-uptime");
   if (server.listed) {
     // A listed project shows a number only when a public list reports it.
-    if (Number.isInteger(server.players)) {
+    if (hasNumber(server)) {
       const count = el("div", "players__count");
       count.append(el("strong", "", number(server.players)));
       players.append(count);
@@ -187,7 +272,7 @@ function row(server) {
     bar.append(fill);
     playersBox.append(count, bar);
     players.append(playersBox);
-    uptime.append(el("strong", "", number(server.uptime_days)), el("span", "", server.uptime_days === 1 ? " day" : " days"));
+    uptime.append(el("strong", "", t("days", { n: number(server.uptime_days) })));
   }
 
   const connect = el("td", "cell-connect");
@@ -198,27 +283,28 @@ function row(server) {
 }
 
 function renderRows() {
-  // Live servers come first. Then everything with a known number, by players.
-  // Projects without a number follow, by name.
-  const known = (server) => Number.isInteger(server.players);
-  const list = filtered().sort(
-    (a, b) =>
-      Number(a.listed) - Number(b.listed) ||
-      Number(known(b)) - Number(known(a)) ||
-      (known(a) ? b.players - a.players : a.name.localeCompare(b.name)),
-  );
+  const byPlayers = (a, b) => Number(hasNumber(b)) - Number(hasNumber(a)) || (hasNumber(a) ? b.players - a.players : 0);
+  const byName = (a, b) => a.name.localeCompare(b.name, state.locale);
+  const orders = {
+    // Servers in the visitor's languages first, then English ones, then the rest.
+    recommended: (a, b) => languageRank(a.languages, preferred) - languageRank(b.languages, preferred) || byPlayers(a, b) || byName(a, b),
+    players: (a, b) => byPlayers(a, b) || byName(a, b),
+    name: byName,
+  };
+  const list = filtered().sort(orders[state.sort]);
   $("rows").replaceChildren(...list.map(row));
   $("empty").hidden = list.length > 0;
 }
 
-function renderStats(data, online) {
+function renderStats() {
+  const { data, online } = state.loaded;
   const live = state.servers.filter((server) => !server.listed);
-  const counted = state.servers.filter((server) => Number.isInteger(server.players));
+  const counted = state.servers.filter(hasNumber);
   // Without any number the page is a plain directory: no totals, no chart.
   document.body.classList.toggle("no-live", live.length === 0);
   document.body.classList.toggle("no-players", counted.length === 0);
   $("stat-servers-box").classList.toggle("stat--big", counted.length === 0);
-  $("stat-servers-label").textContent = live.length === 0 ? (counted.length === 0 ? "Projects listed" : "Projects") : "Servers";
+  $("stat-servers-label").textContent = t(live.length ? "stat_servers" : counted.length ? "stat_projects" : "stat_projects_listed");
   for (const game of ["gta-v", "gta-sa"]) {
     $(`stat-${game}`).textContent = number(state.servers.filter((server) => server.game === game).length);
   }
@@ -233,8 +319,8 @@ function renderStats(data, online) {
   $("stat-peak").textContent = peak ? number(peak) : "–";
   drawChart(points);
   const hours = live.length || measured.length < 2 ? 24 : Math.max(1, Math.round((Date.now() - Date.parse(measured[0].at)) / 3600_000));
-  $("axis-start").textContent = `${hours} h ago`;
-  $("axis-middle").textContent = hours >= 2 ? `${Math.round(hours / 2)} h ago` : "";
+  $("axis-start").textContent = t("hours_ago", { n: hours });
+  $("axis-middle").textContent = hours >= 2 ? t("hours_ago", { n: Math.round(hours / 2) }) : "";
   $("chart-box").hidden = points.length < 2;
 }
 
@@ -259,11 +345,41 @@ function drawChart(points) {
   add("polyline", { points: line, fill: "none", stroke: "#D09A57", "stroke-width": 2.5, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" });
 }
 
+function renderStatus() {
+  const { data, directory, online, live, listed } = state.loaded;
+  const notes = [];
+  if (live.length) {
+    const time = new Date(data.updated_at ?? Date.now()).toLocaleTimeString(state.locale, { hour: "2-digit", minute: "2-digit" });
+    notes.push(`${data.sample ? `${t("note_sample")} ` : ""}${t("note_live", { time })}`);
+  }
+  if (listed.length) {
+    notes.push(t("note_listed"));
+    if (directory.checked_on) {
+      const date = new Date(`${directory.checked_on}T00:00:00Z`).toLocaleDateString(state.locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+      notes.push(t("note_checked", { date }));
+    }
+    if (online.updated_at && listed.some(hasNumber)) {
+      const time = new Date(online.updated_at).toLocaleString(state.locale, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+      notes.push(t("note_numbers", { time }));
+    }
+  }
+  $("status").textContent = notes.join(" ");
+}
+
 function render() {
   renderTabs();
-  renderChips("platform-filter", "platform", "All");
-  renderChips("mode-filter", "mode", "Any");
+  renderChips("platform-filter", "platform", t("all"));
+  renderChips("mode-filter", "mode", t("any"));
+  renderLanguages();
   renderRows();
+}
+
+function renderAll() {
+  applyLocale();
+  if (!state.loaded) return;
+  renderStats();
+  render();
+  renderStatus();
 }
 
 let toastTimer;
@@ -282,55 +398,46 @@ async function fetchJson(url) {
 }
 
 async function load() {
-  // Either source may be missing or fail. The page shows what it could read.
+  // Any source may be missing or fail. The page shows what it could read.
   const [liveResult, directoryResult, onlineResult] = await Promise.allSettled([
     API_URL ? fetchJson(API_URL) : Promise.resolve({}),
     DIRECTORY_URL ? fetchJson(DIRECTORY_URL) : Promise.resolve({}),
     ONLINE_URL ? fetchJson(ONLINE_URL) : Promise.resolve({}),
   ]);
   if (liveResult.status === "rejected" && directoryResult.status === "rejected") {
-    $("status").textContent = "The server list could not be loaded. It will be tried again in a minute.";
+    if (!state.loaded) $("status").textContent = t("load_failed");
     console.error(liveResult.reason, directoryResult.reason);
     return;
   }
   const data = liveResult.value ?? {};
   const directory = directoryResult.value ?? {};
-  const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...server, listed: false }));
   const online = onlineResult.value ?? {};
-  const everyListed = (directory.projects ?? []).map((project) => {
-    const count = online.counts?.[project.id];
-    return { ...project, listed: true, players: count?.players };
-  });
+  const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...server, listed: false }));
+  const everyListed = (directory.projects ?? []).map((project) => ({ ...project, listed: true, players: online.counts?.[project.id]?.players }));
   // Only projects with a known number of players are shown. Should no number
   // be known at all, the whole directory is shown instead of an empty page.
-  const withNumber = everyListed.filter((project) => Number.isInteger(project.players));
+  const withNumber = everyListed.filter(hasNumber);
   const listed = withNumber.length ? withNumber : everyListed;
   state.servers = [...live, ...listed];
-  renderStats(data, online);
-  render();
-
-  const notes = [];
-  if (live.length) {
-    const time = new Date(data.updated_at ?? Date.now()).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    notes.push(`${data.sample ? "Sample data. " : ""}Updated at ${time}. Uptime is the number of days in a row a server has stayed online.`);
-  }
-  if (listed.length) {
-    const checked = directory.checked_on
-      ? ` Links were checked on ${new Date(`${directory.checked_on}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.`
-      : "";
-    notes.push(
-      `Projects with a Website button are listed by OpenTrack. They are independent and are not connected to OpenTrack.${checked}`,
-    );
-    if (online.updated_at && listed.some((project) => Number.isInteger(project.players))) {
-      const taken = new Date(online.updated_at).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-      notes.push(
-        `Player numbers come from public server lists and were taken on ${taken}. They are refreshed every hour. When a source does not answer, the last number is kept for up to two days. Projects without a public number are not shown.`,
-      );
-    }
-  }
-  $("status").textContent = notes.join(" ");
+  state.loaded = { data, directory, online, live, listed };
+  renderAll();
 }
 
+fillSelect($("locale"), Object.entries(LOCALES).map(([code, locale]) => [code, locale.name]), state.locale);
+$("locale").addEventListener("change", (event) => {
+  state.locale = event.target.value;
+  saved.set("locale", state.locale);
+  renderAll();
+});
+$("language").addEventListener("change", (event) => {
+  state.language = event.target.value;
+  render();
+});
+$("sort").addEventListener("change", (event) => {
+  state.sort = event.target.value;
+  saved.set("sort", state.sort);
+  renderRows();
+});
 $("search").addEventListener("input", (event) => {
   state.query = event.target.value;
   render();
@@ -339,6 +446,12 @@ $("search-form").addEventListener("submit", (event) => {
   event.preventDefault();
   $("servers").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
+$("reset").addEventListener("click", () => {
+  Object.assign(state, { game: "all", platform: "all", mode: "all", language: "all", query: "" });
+  $("search").value = "";
+  render();
+});
 
+applyLocale();
 load();
 setInterval(load, REFRESH_MS);
