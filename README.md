@@ -75,7 +75,7 @@ Only `https` links are shown.
 
 ### Pictures
 
-A project may have a small picture: the icon or the preview picture that it publishes on its own site. The picture is stored in `site/assets/projects/` as a 104 pixel square and served from this site. `image_source` in the entry records where it came from. Names and logos belong to their projects, and the page says so.
+A project may have a small picture: the icon or the preview picture that it publishes on its own site, the icon its server shows in the FiveM server list, or the icon of the Discord server that its own site links to. A project without a confirmed picture gets a tile with its initials. The picture is stored in `site/assets/projects/` as a 104 pixel square and served from this site. `image_source` in the entry records where it came from. Names and logos belong to their projects, and the page says so.
 
 `node tools/pictures/fetch.mjs` fetches the candidates into `out/raw/`. Look at each one before adding it. Leave out a picture that is blurred, cropped badly or not a logo; the page then shows the initials of the project. A site that refuses the request is left alone.
 
