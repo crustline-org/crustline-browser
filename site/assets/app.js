@@ -7,17 +7,21 @@
 // holds the player counts of listed projects, collected every hour.
 // The page never shows offline servers.
 
-import { LOCALES, languageRank, pickLocale, preferredLanguages, translator } from "./i18n.js";
+import { flag } from "./flags.js";
+import { LOCALES, languageGroup, languageRank, pickLocale, preferredLanguages, translator } from "./i18n.js";
 
 const { api: API_URL, directory: DIRECTORY_URL, online: ONLINE_URL } = document.documentElement.dataset;
 const REFRESH_MS = 60_000;
 const SVG = "http://www.w3.org/2000/svg";
 
 const GAMES = [
-  { id: "gta-sa", name: "GTA San Andreas" },
-  { id: "gta-v", name: "GTA V" },
-  { id: "gta-vi", name: "GTA VI" },
+  { id: "gta-sa", name: "GTA San Andreas", short: "SA" },
+  { id: "gta-v", name: "GTA V", short: "V" },
+  { id: "gta-vi", name: "GTA VI", short: "VI" },
 ];
+
+// Languages with translated project descriptions, in data/projects.<code>.json.
+const DESCRIPTION_LOCALES = ["ru"];
 
 // What the visitor chose stays in the browser and is sent nowhere.
 const saved = {
@@ -72,6 +76,7 @@ function gameName(id) {
 }
 
 function languageName(code) {
+  if (code === "cis") return t("group_cis");
   try {
     const name = languageNames.of(code) ?? code;
     return name.charAt(0).toLocaleUpperCase(state.locale) + name.slice(1);
@@ -118,11 +123,11 @@ function filtered(skip = []) {
   return state.servers.filter((server) => {
     if (!skip.includes("game") && state.game !== "all" && server.game !== state.game) return false;
     if (!skip.includes("platform") && state.platform !== "all" && server.platform !== state.platform) return false;
-    if (!skip.includes("mode") && state.mode !== "all" && server.mode !== state.mode) return false;
-    if (!skip.includes("language") && state.language !== "all" && !(server.languages ?? []).includes(state.language)) return false;
+    if (!skip.includes("mode") && state.mode !== "all" && !server.modes.includes(state.mode)) return false;
+    if (!skip.includes("language") && state.language !== "all" && !server.languages.some((code) => languageGroup(code) === state.language)) return false;
     if (query) {
-      const languages = (server.languages ?? []).flatMap((code) => [code, languageName(code)]);
-      const text = [server.name, ...(server.tags ?? []), ...languages, server.platform, server.mode, gameName(server.game)].join(" ").toLowerCase();
+      const languages = server.languages.flatMap((code) => [code, languageName(code), languageName(languageGroup(code))]);
+      const text = [server.name, server.description, ...(server.tags ?? []), ...languages, server.platform, ...server.modes, gameName(server.game)].join(" ").toLowerCase();
       if (!text.includes(query)) return false;
     }
     return true;
@@ -139,6 +144,11 @@ function renderTabs() {
     button.type = "button";
     button.role = "tab";
     button.setAttribute("aria-selected", String(state.game === tab.id));
+    if (tab.id !== "all") {
+      const mark = el("span", "tab__mark");
+      mark.dataset.game = tab.id;
+      button.prepend(mark);
+    }
     button.append(el("span", "tab__count", String(count)));
     button.addEventListener("click", () => {
       // Platforms belong to a game, so a new game resets the platform.
@@ -152,7 +162,7 @@ function renderTabs() {
 function renderChips(boxId, key, allLabel) {
   const box = $(boxId);
   box.querySelectorAll(".chip").forEach((chip) => chip.remove());
-  const values = [...new Set(filtered(["platform", "mode"]).map((server) => server[key]))].sort();
+  const values = [...new Set(filtered(["platform", "mode"]).flatMap((server) => (key === "mode" ? server.modes : [server.platform])))].sort();
   if (!values.includes(state[key])) state[key] = "all";
   for (const value of ["all", ...values]) {
     const chip = el("button", "chip", value === "all" ? allLabel : value);
@@ -168,11 +178,13 @@ function renderChips(boxId, key, allLabel) {
 
 function renderLanguages() {
   const counts = new Map();
-  for (const server of filtered(["language"])) for (const code of server.languages ?? []) counts.set(code, (counts.get(code) ?? 0) + 1);
+  // A project counts once in each of its groups: Russian and Ukrainian are both the CIS group.
+  for (const server of filtered(["language"])) for (const code of new Set(server.languages.map(languageGroup))) counts.set(code, (counts.get(code) ?? 0) + 1);
+  const mine = preferred.map(languageGroup);
   if (state.language !== "all" && !counts.has(state.language)) state.language = "all";
   // The visitor's own languages come first in the menu, then the rest by name.
   const codes = [...counts.keys()].sort(
-    (a, b) => Number(preferred.includes(b)) - Number(preferred.includes(a)) || languageName(a).localeCompare(languageName(b), state.locale),
+    (a, b) => Number(mine.includes(b)) - Number(mine.includes(a)) || languageName(a).localeCompare(languageName(b), state.locale),
   );
   fillSelect($("language"), [["all", t("all_languages")], ...codes.map((code) => [code, `${languageName(code)} (${counts.get(code)})`])], state.language);
 }
@@ -242,26 +254,57 @@ function connectButton(server) {
   return button;
 }
 
+/** The languages of a project: a flag each, and the name when there is room for it. */
+function languageList(server) {
+  const box = el("div", "languages");
+  const names = server.languages.map((code) => (languageGroup(code) === code ? languageName(code) : `${languageName(languageGroup(code))}, ${languageName(code)}`));
+  box.title = names.join(", ");
+  for (const code of server.languages) {
+    const item = el("span", "language");
+    const picture = flag(code);
+    if (picture) item.append(picture);
+    // One or two languages are written out. More are shown as flags with short codes.
+    // The flag shows the country. A language of the CIS group is named by its group.
+    const name = languageName(languageGroup(code));
+    item.append(el("span", "language__name", server.languages.length > 2 ? code.toUpperCase() : name));
+    box.append(item);
+  }
+  box.append(el("span", "visually-hidden", names.join(", ")));
+  return box;
+}
+
 function row(server) {
   const tr = el("tr");
+  tr.dataset.game = server.game;
 
   const name = el("th");
   name.scope = "row";
   const box = el("div", "server");
   const text = el("div", "server__text");
   text.append(el("span", "server__name", server.name));
-  const details = [...(server.languages ?? []).map(languageName), ...(server.tags ?? [])];
-  if (details.length) text.append(el("span", "server__tags", details.join(" · ")));
+  if (server.description) text.append(el("span", "server__about", server.description));
   box.append(serverImage(server), text);
   name.append(box);
 
+  // The game badge has its own color, so a mixed list reads at a glance.
   const game = el("td", "cell-game");
   const gameBox = el("div", "game");
-  gameBox.append(el("span", "game__name", gameName(server.game)), el("span", "game__platform", server.platform));
+  const short = GAMES.find((item) => item.id === server.game)?.short ?? "?";
+  const badge = el("span", "game__badge", short);
+  badge.setAttribute("aria-hidden", "true");
+  const gameText = el("div", "game__text");
+  gameText.append(el("span", "game__name", gameName(server.game)), el("span", "game__platform", server.platform));
+  gameBox.append(badge, gameText);
   game.append(gameBox);
 
   const mode = el("td", "cell-mode");
-  mode.append(el("span", "pill", server.mode));
+  const modeBox = el("div", "pills");
+  for (const value of server.modes) modeBox.append(el("span", "pill", value));
+  for (const tag of server.tags ?? []) modeBox.append(el("span", "pill pill--quiet", tag));
+  mode.append(modeBox);
+
+  const language = el("td", "cell-language");
+  language.append(languageList(server));
 
   const players = el("td", "cell-players");
   const uptime = el("td", "num uptime cell-uptime");
@@ -300,7 +343,7 @@ function row(server) {
   const connect = el("td", "cell-connect");
   connect.append(connectButton(server));
 
-  tr.append(name, game, mode, players, uptime, connect);
+  tr.append(name, game, mode, language, players, uptime, connect);
   return tr;
 }
 
@@ -363,7 +406,7 @@ function drawChart(points) {
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
     chart.append(node);
   };
-  add("path", { d: `M0,50H${width}M0,100H${width}`, stroke: "#363026", "stroke-width": 1 });
+  add("path", { d: `M0,50H${width}M0,100H${width}`, stroke: "#323232", "stroke-width": 1 });
   add("polygon", { points: `0,${height} ${line} ${width},${height}`, fill: "#B07A3C", "fill-opacity": 0.22 });
   add("polyline", { points: line, fill: "none", stroke: "#D09A57", "stroke-width": 2.5, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" });
 }
@@ -422,10 +465,12 @@ async function fetchJson(url) {
 
 async function load() {
   // Any source may be missing or fail. The page shows what it could read.
-  const [liveResult, directoryResult, onlineResult] = await Promise.allSettled([
+  const translated = DIRECTORY_URL && DESCRIPTION_LOCALES.includes(state.locale) ? DIRECTORY_URL.replace(/\.json$/, `.${state.locale}.json`) : "";
+  const [liveResult, directoryResult, onlineResult, translatedResult] = await Promise.allSettled([
     API_URL ? fetchJson(API_URL) : Promise.resolve({}),
     DIRECTORY_URL ? fetchJson(DIRECTORY_URL) : Promise.resolve({}),
     ONLINE_URL ? fetchJson(ONLINE_URL) : Promise.resolve({}),
+    translated ? fetchJson(translated) : Promise.resolve({}),
   ]);
   if (liveResult.status === "rejected" && directoryResult.status === "rejected") {
     if (!state.loaded) $("status").textContent = t("load_failed");
@@ -435,8 +480,16 @@ async function load() {
   const data = liveResult.value ?? {};
   const directory = directoryResult.value ?? {};
   const online = onlineResult.value ?? {};
-  const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...server, listed: false }));
-  const everyListed = (directory.projects ?? []).map((project) => ({ ...project, listed: true, players: online.counts?.[project.id]?.players }));
+  const descriptions = translatedResult.value?.descriptions ?? {};
+  // Every server gets a list of modes and of languages, whatever its source gives.
+  const shape = (server) => ({ ...server, modes: server.modes ?? [server.mode].filter(Boolean), languages: server.languages ?? [] });
+  const live = (data.servers ?? []).filter((server) => server.online !== false).map((server) => ({ ...shape(server), listed: false }));
+  const everyListed = (directory.projects ?? []).map((project) => ({
+    ...shape(project),
+    listed: true,
+    description: descriptions[project.id] ?? project.description,
+    players: online.counts?.[project.id]?.players,
+  }));
   // Only projects with a known number of players are shown. Should no number
   // be known at all, the whole directory is shown instead of an empty page.
   const withNumber = everyListed.filter(hasNumber);
@@ -451,6 +504,8 @@ $("locale").addEventListener("change", (event) => {
   state.locale = event.target.value;
   saved.set("locale", state.locale);
   renderAll();
+  // Descriptions may exist in the new language.
+  load();
 });
 $("language").addEventListener("change", (event) => {
   state.language = event.target.value;

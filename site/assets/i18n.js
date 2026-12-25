@@ -3,6 +3,8 @@
 
 export const LOCALES = {
   en: {
+    group_cis: "CIS",
+    th_language: "Language",
     name: "English",
     title: "OpenTrack: GTA multiplayer servers",
     description: "GTA multiplayer servers for GTA San Andreas, GTA V and GTA VI by players online, with links to the official site of each project.",
@@ -66,6 +68,8 @@ export const LOCALES = {
     language_switch: "Interface language",
   },
   ru: {
+    group_cis: "СНГ",
+    th_language: "Язык",
     name: "Русский",
     title: "OpenTrack: серверы GTA",
     description: "Серверы GTA San Andreas, GTA V и GTA VI по числу игроков онлайн, со ссылками на официальные сайты проектов.",
@@ -129,6 +133,8 @@ export const LOCALES = {
     language_switch: "Язык интерфейса",
   },
   uk: {
+    group_cis: "СНД",
+    th_language: "Мова",
     name: "Українська",
     title: "OpenTrack: сервери GTA",
     description: "Сервери GTA San Andreas, GTA V і GTA VI за кількістю гравців онлайн, з посиланнями на офіційні сайти проєктів.",
@@ -192,6 +198,8 @@ export const LOCALES = {
     language_switch: "Мова інтерфейсу",
   },
   de: {
+    group_cis: "GUS",
+    th_language: "Sprache",
     name: "Deutsch",
     title: "OpenTrack: GTA-Multiplayer-Server",
     description: "GTA-Multiplayer-Server für GTA San Andreas, GTA V und GTA VI nach Spielern online, mit Links zur offiziellen Website jedes Projekts.",
@@ -255,6 +263,8 @@ export const LOCALES = {
     language_switch: "Sprache der Oberfläche",
   },
   pl: {
+    group_cis: "WNP",
+    th_language: "Język",
     name: "Polski",
     title: "OpenTrack: serwery GTA multiplayer",
     description: "Serwery multiplayer do GTA San Andreas, GTA V i GTA VI według liczby graczy online, z linkami do oficjalnych stron projektów.",
@@ -318,6 +328,8 @@ export const LOCALES = {
     language_switch: "Język interfejsu",
   },
   es: {
+    group_cis: "CEI",
+    th_language: "Idioma",
     name: "Español",
     title: "OpenTrack: servidores multijugador de GTA",
     description: "Servidores multijugador de GTA San Andreas, GTA V y GTA VI por jugadores en línea, con enlaces al sitio oficial de cada proyecto.",
@@ -381,6 +393,8 @@ export const LOCALES = {
     language_switch: "Idioma de la interfaz",
   },
   pt: {
+    group_cis: "CEI",
+    th_language: "Idioma",
     name: "Português",
     title: "OpenTrack: servidores multiplayer de GTA",
     description: "Servidores multiplayer de GTA San Andreas, GTA V e GTA VI por jogadores online, com links para o site oficial de cada projeto.",
@@ -444,6 +458,8 @@ export const LOCALES = {
     language_switch: "Idioma da interface",
   },
   ro: {
+    group_cis: "CSI",
+    th_language: "Limbă",
     name: "Română",
     title: "OpenTrack: servere GTA multiplayer",
     description: "Servere multiplayer pentru GTA San Andreas, GTA V și GTA VI după jucătorii online, cu linkuri către site-ul oficial al fiecărui proiect.",
@@ -507,6 +523,8 @@ export const LOCALES = {
     language_switch: "Limba interfeței",
   },
   tr: {
+    group_cis: "BDT",
+    th_language: "Dil",
     name: "Türkçe",
     title: "OpenTrack: GTA çok oyunculu sunucuları",
     description: "GTA San Andreas, GTA V ve GTA VI için çevrimiçi oyuncu sayısına göre çok oyunculu sunucular ve her projenin resmi sitesine bağlantılar.",
@@ -570,6 +588,8 @@ export const LOCALES = {
     language_switch: "Arayüz dili",
   },
   cs: {
+    group_cis: "SNS",
+    th_language: "Jazyk",
     name: "Čeština",
     title: "OpenTrack: GTA multiplayerové servery",
     description: "Multiplayerové servery pro GTA San Andreas, GTA V a GTA VI podle počtu hráčů online, s odkazy na oficiální stránky projektů.",
@@ -671,6 +691,15 @@ export function preferredLanguages(browserLanguages, chosen) {
   return list;
 }
 
+// Languages that are shown and filtered as one group. Projects of the CIS
+// countries share players across borders, so the group stands for all of them.
+const CIS = new Set(["ru", "uk", "be", "kk", "ky", "uz", "tg", "hy", "az"]);
+
+/** The group a language belongs to: "cis", or the language itself. */
+export function languageGroup(code) {
+  return CIS.has(code) ? "cis" : code;
+}
+
 /**
  * How near a project is to the visitor: 0 for a project in one of the
  * visitor's languages, 1 for an English one, 2 for the rest. When nothing in
@@ -678,6 +707,7 @@ export function preferredLanguages(browserLanguages, chosen) {
  */
 export function languageRank(projectLanguages, preferred) {
   const languages = projectLanguages ?? [];
-  if (languages.some((code) => preferred.includes(code))) return 0;
+  const groups = preferred.map(languageGroup);
+  if (languages.some((code) => groups.includes(languageGroup(code)))) return 0;
   return languages.includes("en") ? 1 : 2;
 }
