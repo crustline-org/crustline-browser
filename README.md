@@ -116,7 +116,7 @@ Run the tests with `node --test tools/online/collect.test.mjs`.
 
 ## Collector
 
-The collector is a small program in `collector/`. Every minute it reads the catalogs of the Hubs you name, verifies each announcement, and writes `site/data/servers.json`. The Hubs are not trusted: a Hub can neither add a server nor change one.
+The collector is a small program in `collector/`. Every minute it reads the catalogs of the Hubs you name, verifies each announcement, and writes `site/data/servers.json` and the [player history](#player-history). The Hubs are not trusted: a Hub can neither add a server nor change one.
 
 ```sh
 cd collector
@@ -146,9 +146,30 @@ cargo build --release --locked --target x86_64-unknown-linux-musl
 Things to know:
 
 - Uptime starts at zero when the collector first sees a server, and again after the server was missing for longer than `grace_minutes`.
-- The collector keeps its memory in the file named by `state`. Without that file every uptime starts again.
+- The collector keeps its memory in the file named by `state`. Without that file every uptime and the player history start again.
 - If no Hub answers, the collector leaves the last list in place.
 - A server with a game identifier that is not in `[games]` is not shown.
+
+### Player history
+
+The OpenTrack module in the game draws charts of the players online. The Hubs keep no history, so the collector does. It writes one file for each game in `[games]`, as `history/<game identifier>.json` next to the file named by `output`:
+
+| Field | Meaning |
+|---|---|
+| `version` | `1`. A reader must refuse other versions |
+| `game` | The game identifier |
+| `updated_at` | When the file was written, Unix time in milliseconds |
+| `day` | All servers of the game together over the last 24 hours: 48 points of half an hour |
+| `week` | The same over the last 7 days: 84 points of two hours |
+| `servers` | By ServerID in hexadecimal, the points of each server, at the same times as those of `day` |
+
+`day` and `week` have `from`, the time at which the first point begins, `step`, the length of a point, both in milliseconds, and `players`, the points from the oldest to the newest. The newest one is not over yet.
+
+- A point is the average number of players over all rounds in that time. A server that was missing in a round had no players in it. Averages add up, so the history of a project is the sum of those of its servers.
+- `null` means that nothing was measured: the collector did not run, or it had not seen the server yet in the last 24 hours. `0` means that nobody was playing.
+- A round in which no Hub gave its whole list is left out.
+- A server counts with no more players than it has places, and with no more than 10,000.
+- The history is not signed. The module draws charts from it and nothing else: which servers exist and how many players they have now comes from the Hubs.
 
 ## Publishing
 

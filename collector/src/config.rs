@@ -14,6 +14,8 @@ pub struct Config {
     pub hubs: Vec<HubAddress>,
     pub output: PathBuf,
     pub state: PathBuf,
+    /// The folder with the numbers of players for the charts of the module.
+    pub history: PathBuf,
     interval_seconds: u64,
     grace_minutes: u64,
     /// By the game identifier of an announcement. Other games are not shown.
@@ -97,6 +99,7 @@ impl Config {
         Ok(Self {
             network: Network(network),
             hubs: hubs.collect::<Result<_>>()?,
+            history: base.join(file.output.with_file_name("history")),
             output: base.join(file.output),
             state: base.join(file.state),
             interval_seconds: file.interval_seconds,
