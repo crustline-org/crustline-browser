@@ -27,6 +27,10 @@ Then open <http://localhost:8080>.
 - Turns each table row into a card on a phone.
 - Reloads the data every minute.
 
+## Adding a server
+
+The "Add your server" button leads to a section that names the three conditions for a listing and copies a request form for the owner to fill in. The address the form is sent to comes from `data-contact` on the `<html>` element: a `mailto:` or `https:` address there shows a "Send the request" button. While it is empty, the section says that the address will appear soon.
+
 ## Languages
 
 The interface is translated in `site/assets/i18n.js`. English is the base, and a text missing in another language falls back to it. To add a language, add one more block with the same keys.

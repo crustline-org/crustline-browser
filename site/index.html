@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-api="" data-directory="data/projects.json" data-online="data/online.json">
+<html lang="en" data-api="" data-directory="data/projects.json" data-online="data/online.json" data-contact="">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -95,8 +95,18 @@
 
     <section class="wrap owners" id="owners">
       <div class="panel">
-        <h2 data-i18n="owners_title">Run a server?</h2>
-        <p data-i18n="owners_text">Listing is free. Your server stays yours and can appear on other hubs too. Instructions for owners will be published here.</p>
+        <h2 data-i18n="owners_title">Add your server</h2>
+        <p data-i18n="owners_text">Listing is free, and your server stays yours. OpenTrack lists a project when three things are true.</p>
+        <ol class="steps">
+          <li data-i18n="owners_step1">The project has its own working site.</li>
+          <li data-i18n="owners_step2">Its number of players is public: a server address, a FiveM join code or a number on your site.</li>
+          <li data-i18n="owners_step3">You send the details: name, site, game, platform, modes, languages, a short description and a logo.</li>
+        </ol>
+        <div class="owners__actions">
+          <button class="button button--solid" type="button" id="copy-form" data-i18n="owners_copy">Copy the request form</button>
+          <a class="button button--outline" id="send-request" hidden data-i18n="owners_send">Send the request</a>
+        </div>
+        <p class="note" id="owners-soon" data-i18n="owners_soon">The address for requests will appear here soon. You can prepare the form now.</p>
       </div>
     </section>
   </main>

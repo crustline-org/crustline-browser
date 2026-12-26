@@ -524,6 +524,28 @@ $("search-form").addEventListener("submit", (event) => {
   event.preventDefault();
   $("servers").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
+// The request form is copied for the owner to fill in. The contact comes from
+// the page: a mailto: or https: address in data-contact shows the send button.
+$("copy-form").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(t("owners_form"));
+    toast(t("owners_copied"));
+  } catch {
+    toast(t("owners_form"));
+  }
+});
+const contact = document.documentElement.dataset.contact ?? "";
+if (/^(mailto:|https:\/\/)/i.test(contact)) {
+  $("send-request").href = contact;
+  $("send-request").hidden = false;
+  $("owners-soon").hidden = true;
+  if (contact.startsWith("https:")) Object.assign($("send-request"), { target: "_blank", rel: "noopener noreferrer" });
+}
+// A link to a section moves the focus there, so the jump is noticed.
+for (const link of document.querySelectorAll('a[href="#owners"]')) {
+  link.addEventListener("click", () => $("owners").classList.add("is-shown"));
+}
+
 $("reset").addEventListener("click", () => {
   Object.assign(state, { game: "all", platform: "all", mode: "all", language: "all", query: "" });
   $("search").value = "";
