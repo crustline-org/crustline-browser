@@ -147,13 +147,7 @@ img.game__badge { background: transparent; }
 .owners h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
 .owners p { margin: 0; color: var(--muted); max-width: 640px; }
 .owners, .list { scroll-margin-top: 80px; }
-.owners .panel { transition: border-color 0.3s; }
-.owners.is-shown .panel, .owners:target .panel { border-color: var(--accent); }
-.steps { margin: 18px 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 12px; max-width: 720px; }
-.steps li { counter-increment: step; display: flex; gap: 14px; align-items: baseline; }
-.steps li::before { content: counter(step); flex-shrink: 0; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); font: 700 13px var(--mono); color: var(--accent-text); }
-.owners__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
-.owners__actions [hidden], .note[hidden] { display: none; }
+.owners .button { margin-top: 18px; }
 .foot { border-top: 1px solid var(--line); }
 .foot__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 28px; font-size: 14px; color: var(--muted); }
 .foot__row span:first-child { max-width: 620px; }

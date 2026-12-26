@@ -29,7 +29,7 @@ Then open <http://localhost:8080>.
 
 ## Adding a server
 
-The "Add your server" button leads to a section that names the three conditions for a listing and copies a request form for the owner to fill in. The address the form is sent to comes from `data-contact` on the `<html>` element: a `mailto:` or `https:` address there shows a "Send the request" button. While it is empty, the section says that the address will appear soon.
+The "Add your server" button in the header and the button in the owners section lead to https://crustline.online/, the site of the network this hub runs on. Servers join the hub through Crustline.
 
 ## Languages
 
