@@ -9,6 +9,7 @@ const PAUSE = 2_000;
 const SILENCE = 150;
 const DRAFT = "add-draft";
 const SOURCE = "https://github.com/crustline-org/crustline-core";
+const SITE_SOURCE = "https://github.com/crustline-org/crustline-browser";
 
 /** `servers` are those of the person, or `null` if nobody has signed in.
     Returns a function that ends the view. */
@@ -29,6 +30,7 @@ export function showAdd(servers, restart) {
   const source = el("div", {}, el("span", { class: "label" }, t("add_source")),
     el("ul", { class: "links" },
       el("li", {}, el("a", { href: SOURCE, target: "_blank", rel: "noopener" }, t("add_source_program")), el("span", { class: "small" }, "GitHub, Apache 2.0")),
+      el("li", {}, el("a", { href: SITE_SOURCE, target: "_blank", rel: "noopener" }, t("add_source_site")), el("span", { class: "small" }, "GitHub, Apache 2.0")),
       el("li", {}, el("a", { href: `${SOURCE}/releases`, target: "_blank", rel: "noopener" }, t("add_source_files")), el("span", { class: "small" }, "GitHub"))));
   const into = el("div", { hidden: true });
   const shownCard = el("div");
