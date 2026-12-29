@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect a server · OpenTrack</title>
+  <meta name="description" content="It takes one command. Run it on the machine with the game server while the server is running.">
+  <link rel="icon" type="image/png" href="favicon.png?v=dev">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=dev">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=dev">
+  <link rel="stylesheet" href="assets/owners.css?v=dev">
+  <script type="module" src="assets/owners.js?v=dev"></script>
+</head>
+<body class="guide" data-title="connect_page" data-description="connect_lead">
+  <!-- The texts below are the English originals. assets/owners.js replaces every
+       element that carries data-i18n with the text in the visitor's language. -->
+  <header class="top">
+    <div class="wrap top__row">
+      <a class="brand" href="./">
+        <img class="brand__mark" src="assets/logo.png?v=dev" alt="" width="32" height="32">
+        <span class="brand__name">OpenTrack</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav__link" href="./#servers" data-i18n="nav_servers">Servers</a>
+        <a class="nav__link" href="owners.html" data-i18n="nav_owners">For owners</a>
+        <a class="nav__link" href="help.html" data-i18n="nav_help">Help</a>
+      </nav>
+      <label class="visually-hidden" for="locale" data-i18n="language_switch">Interface language</label>
+      <select class="select select--quiet" id="locale"></select>
+      <a class="button button--outline top__panel" href="https://panel.opentrack.online/" data-i18n="panel">Open the panel</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1 data-i18n="connect_page">Connect a server</h1>
+      <p class="lead" data-i18n="connect_lead">It takes one command. Run it on the machine with the game server while the server is running.</p>
+    </section>
+    <section class="panel command">
+      <p><strong>FasterMP · Linux</strong></p>
+      <p data-i18n="where">Connect to the machine over SSH, paste the command and press Enter.</p>
+      <pre class="code code--big" tabindex="0"><code id="command">curl -fsSL https://opentrack.online/install.sh | sh</code></pre>
+      <div class="actions">
+        <button class="button button--solid" type="button" id="copy" aria-live="polite" data-i18n="copy">Copy the command</button>
+        <a href="install.sh" data-i18n="look">Look at the script first</a>
+      </div>
+    </section>
+    <section class="pair">
+      <div>
+        <h2 data-i18n="auto">The rest happens by itself</h2>
+        <pre class="code" tabindex="0"><code>✓ Found FasterMP in /srv/sixm/main, port 30120
+Looking for the newest version ...
+✓ Set up the sign-in and the bans
+✓ Installed the program. It also starts with this machine
+✓ Opened port 7443 in the firewall of this machine
+
+Open the panel, the link works once:
+  https://panel.opentrack.online/…</code></pre>
+        <p data-i18n="several">If several game servers run on the machine, the command asks which one to connect.</p>
+      </div>
+      <div>
+        <h2 data-i18n="then">Then open the link</h2>
+        <p data-i18n="then_text">It leads to the panel of your server. Fill in the card there and send it to us. Until then, nobody sees the server.</p>
+        <div class="actions"><a class="button button--solid" href="https://panel.opentrack.online/" data-i18n="panel">Open the panel</a></div>
+      </div>
+    </section>
+    <section>
+      <h2 data-i18n="questions">Questions</h2>
+      <div class="answers">
+        <details open>
+          <summary data-i18n="q_restart">Do I have to restart the game server?</summary>
+          <p data-i18n="a_restart">Once, when it suits you. After that, bans also hold for those who join without OpenTrack, and the number of players is shown. The command itself disconnects nobody.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_ports">Do I have to open ports?</summary>
+          <p data-i18n="a_ports">The command opens port 7443 in ufw or firewalld. If your hosting has a firewall of its own, open the port there too. The panel says if it is closed.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_changes">What does the command change?</summary>
+          <p data-i18n="a_changes">It installs the Crustline program next to the game server, and adds a resource and a few settings to the game server. The earlier settings are kept in a copy.</p>
+        </details>
+      </div>
+    </section>
+    <section class="panel">
+        <h2 data-i18n="fits">Which servers fit</h2>
+        <p class="strong" data-i18n="fits_now">Now: FasterMP on Linux.</p>
+        <p data-i18n="fits_next">In preparation: FasterMP on Windows, AmericasM, VI:MP and ReVIved-MP.</p>
+        <p data-i18n="fits_not">Not accepted yet: open.mp, SA-MP and other games.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span data-i18n="foot_a">An independent hub on the open Crustline network. Not affiliated with the makers of the game or of the multiplayer platforms.</span>
+      <span class="foot__links"><a href="owners.html" data-i18n="nav_owners">For owners</a> <a href="review.html" data-i18n="review_page">How we review servers</a> <a href="help.html" data-i18n="nav_help">Help</a></span>
+    </div>
+  </footer>
+</body>
+</html>

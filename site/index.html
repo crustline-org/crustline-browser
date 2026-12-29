@@ -24,11 +24,12 @@
       </a>
       <nav class="nav" aria-label="Main">
         <a class="nav__link is-current" href="#servers" data-i18n="nav_servers">Servers</a>
-        <a class="nav__link" href="#owners" data-i18n="nav_owners">For owners</a>
+        <a class="nav__link" href="owners.html" data-i18n="nav_owners">For owners</a>
+        <a class="nav__link" href="help.html" data-i18n="nav_help">Help</a>
       </nav>
       <label class="visually-hidden" for="locale" data-i18n="language_switch">Interface language</label>
       <select class="select select--quiet" id="locale"></select>
-      <a class="button button--outline top__add" href="https://crustline.online/" target="_blank" rel="noopener" data-i18n="add_server">Add your server</a>
+      <a class="button button--outline top__add" href="connect.html" data-i18n="add_server">Add your server</a>
     </div>
   </header>
 
@@ -95,9 +96,12 @@
 
     <section class="wrap owners" id="owners">
       <div class="panel">
-        <h2 data-i18n="owners_title">Add your server</h2>
-        <p data-i18n="owners_text">Servers join OpenTrack through Crustline, the open network this hub runs on. Listing is free, and your server stays yours and can appear on other hubs too.</p>
-        <a class="button button--solid" href="https://crustline.online/" target="_blank" rel="noopener" data-i18n="owners_go">Go to crustline.online</a>
+        <h2 data-i18n="owners_title">Do you run a server?</h2>
+        <p data-i18n="owners_text">Add it to OpenTrack with one command. Players then see it in the launcher and in the game. It is free, and your server stays yours.</p>
+        <div class="owners__actions">
+          <a class="button button--solid" href="connect.html" data-i18n="add_server">Add your server</a>
+          <a class="button button--outline" href="owners.html" data-i18n="owners_how">How it works</a>
+        </div>
       </div>
     </section>
   </main>

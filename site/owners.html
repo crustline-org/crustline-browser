@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For server owners · OpenTrack</title>
+  <meta name="description" content="Run one command next to your server. Players, bans and the server card are then in a ready panel on our site.">
+  <link rel="icon" type="image/png" href="favicon.png?v=dev">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=dev">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=dev">
+  <link rel="stylesheet" href="assets/owners.css?v=dev">
+  <script type="module" src="assets/owners.js?v=dev"></script>
+</head>
+<body class="guide" data-title="owners_page" data-description="owners_lead">
+  <!-- The texts below are the English originals. assets/owners.js replaces every
+       element that carries data-i18n with the text in the visitor's language. -->
+  <header class="top">
+    <div class="wrap top__row">
+      <a class="brand" href="./">
+        <img class="brand__mark" src="assets/logo.png?v=dev" alt="" width="32" height="32">
+        <span class="brand__name">OpenTrack</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav__link" href="./#servers" data-i18n="nav_servers">Servers</a>
+        <a class="nav__link is-current" aria-current="page" href="owners.html" data-i18n="nav_owners">For owners</a>
+        <a class="nav__link" href="help.html" data-i18n="nav_help">Help</a>
+      </nav>
+      <label class="visually-hidden" for="locale" data-i18n="language_switch">Interface language</label>
+      <select class="select select--quiet" id="locale"></select>
+      <a class="button button--outline top__panel" href="https://panel.opentrack.online/" data-i18n="panel">Open the panel</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro intro--wide">
+      <div class="intro__text">
+        <h1 data-i18n="owners_h1">Show your server to OpenTrack players</h1>
+        <p class="lead" data-i18n="owners_lead">Run one command next to your server. Players, bans and the server card are then in a ready panel on our site.</p>
+        <div class="actions">
+          <a class="button button--solid" href="connect.html" data-i18n="connect">Connect a server</a>
+          <a class="button button--outline" href="https://panel.opentrack.online/" data-i18n="panel">Open the panel</a>
+        </div>
+      </div>
+      <div class="sample">
+        <svg viewBox="0 0 440 170" aria-hidden="true"><rect width="440" height="170" fill="#e39b6b"/><circle cx="250" cy="96" r="38" fill="#f3c98d"/><path d="M0 140Q110 90 230 130T440 112V170H0Z" fill="#8d5a78"/><path d="M0 158Q150 120 290 150T440 140V170H0Z" fill="#4a3f6b"/></svg>
+        <div class="sample__text">
+          <div class="sample__row"><strong data-i18n="sample_name">Your server</strong><span><strong>48</strong> / 100</span></div>
+          <span data-i18n="sample_line">A short line, up to 45 characters</span>
+          <small>Roleplay · FasterMP</small>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2 data-i18n="steps">Three steps</h2>
+      <ol class="steps">
+        <li>
+          <h3 data-i18n="step1">Run the command</h3>
+          <p data-i18n="step1_text">It finds the game server, installs the program and connects it to us.</p>
+        </li>
+        <li>
+          <h3 data-i18n="step2">Open the panel</h3>
+          <p data-i18n="step2_text">The command prints a link. Check the name, add a line and a picture. You can suggest a mode of your own.</p>
+        </li>
+        <li>
+          <h3 data-i18n="step3">Wait for our answer</h3>
+          <p data-i18n="step3_text">We look at the card. After that, the server appears in the launcher and in the game.</p>
+        </li>
+      </ol>
+    </section>
+    <section class="pair">
+      <div class="panel">
+        <h2 data-i18n="need">What you need</h2>
+          <ul>
+            <li data-i18n="need1">A running game server with a public address</li>
+            <li data-i18n="need2">Administrator rights on that machine</li>
+            <li data-i18n="need3">64-bit Linux with systemd, such as Ubuntu 22.04</li>
+          </ul>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="fits">Which servers fit</h2>
+        <p class="strong" data-i18n="fits_now">Now: FasterMP on Linux.</p>
+        <p data-i18n="fits_next">In preparation: FasterMP on Windows, AmericasM, VI:MP and ReVIved-MP.</p>
+        <p data-i18n="fits_not">Not accepted yet: open.mp, SA-MP and other games.</p>
+        <p data-i18n="fits_host">On game hosting without a command line, this does not work. You need a VPS or a machine of your own.</p>
+      </div>
+    </section>
+    <section>
+      <h2 data-i18n="questions">Questions</h2>
+      <div class="answers">
+        <details open>
+          <summary data-i18n="q_free">Does it cost anything?</summary>
+          <p data-i18n="a_free">No. The listing and the panel are free.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_panel">Do I have to install a panel?</summary>
+          <p data-i18n="a_panel">No. It runs on panel.opentrack.online. Your server connects to it by itself, so no port has to be open for the panel.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_away">What if OpenTrack is unavailable?</summary>
+          <p data-i18n="a_away">Your game server keeps running. The list of bans is stored on your machine, so they hold. New ones from the panel wait until the connection is back.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_rights">What can you do on my server?</summary>
+          <p data-i18n="a_rights">The panel changes bans, the card and the time of updates. It cannot run programs or read files on your machine.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_players">Can players join as before?</summary>
+          <p data-i18n="a_players">Yes. The old address and port keep working. Joining through OpenTrack is added to them.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_changes">What does the command change?</summary>
+          <p data-i18n="a_changes">It installs the Crustline program next to the game server, and adds a resource and a few settings to the game server. The earlier settings are kept in a copy.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_address">Will others see the address of my server?</summary>
+          <p data-i18n="a_address">Yes, once you send the card to us. This cannot be undone.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span data-i18n="foot_a">An independent hub on the open Crustline network. Not affiliated with the makers of the game or of the multiplayer platforms.</span>
+      <span class="foot__links"><a href="owners.html" data-i18n="nav_owners">For owners</a> <a href="review.html" data-i18n="review_page">How we review servers</a> <a href="help.html" data-i18n="nav_help">Help</a></span>
+    </div>
+  </footer>
+</body>
+</html>
