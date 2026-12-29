@@ -1,10 +1,12 @@
 //! The side of the servers, with a stand-in for a node.
 
+use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
 use axum::body::Body;
+use axum::extract::connect_info::MockConnectInfo;
 use axum::http::{Request, StatusCode};
 use crustline_core::phrase::Entropy;
 use crustline_core::record::Network;
@@ -19,6 +21,10 @@ use tower::ServiceExt;
 
 const NET: Network = Network(*b"paneltst");
 const ORIGIN: &str = "https://panel.example";
+const CALLER: SocketAddr = SocketAddr::new(
+    std::net::IpAddr::V4(std::net::Ipv4Addr::new(9, 9, 9, 9)),
+    40000,
+);
 
 struct Stand {
     router: Router,
@@ -32,7 +38,7 @@ fn stand() -> Stand {
     let identity = LocalIdentity::create(&path, NET, &Entropy::new([1; 32]), system_clock());
     let panel = Panel::new(ORIGIN, NET, Store::in_memory().unwrap()).unwrap();
     Stand {
-        router: router(Arc::new(panel)),
+        router: router(Arc::new(panel)).layer(MockConnectInfo(CALLER)),
         identity: identity.unwrap(),
         _dir: dir,
     }
@@ -175,4 +181,10 @@ async fn strangers_see_and_change_nothing() {
         .header("content-type", "application/json")
         .body(Body::from(r#"{"code":"AAAA-BBBB-CCCC"}"#));
     assert_eq!(stand.call(request.unwrap()).await.0, StatusCode::GONE);
+}
+
+#[tokio::test]
+async fn the_installer_learns_its_address() {
+    let (_, body) = stand().post("begin", "", json!({})).await;
+    assert_eq!(body["address"], "9.9.9.9");
 }

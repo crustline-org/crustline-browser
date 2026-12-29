@@ -48,7 +48,8 @@ async fn main() -> Result<()> {
         "the panel {} listens on {}",
         options.address, options.listen
     );
-    axum::serve(listener, router(panel))
+    let app = router(panel).into_make_service_with_connect_info::<SocketAddr>();
+    axum::serve(listener, app)
         .with_graceful_shutdown(async { drop(tokio::signal::ctrl_c().await) })
         .await?;
     Ok(())

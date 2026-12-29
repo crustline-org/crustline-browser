@@ -8,7 +8,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use axum::extract::{DefaultBodyLimit, State};
+use axum::extract::{ConnectInfo, DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::routing::post;
 use axum::{Json, Router};
@@ -382,8 +382,27 @@ pub fn router() -> Router<Arc<Panel>> {
         .layer(DefaultBodyLimit::max(MAX_MESSAGE))
 }
 
-async fn begin(State(panel): Shared) -> Json<Value> {
-    Json(json!({ "nonce": hex::encode(panel.nodes.nonce()) }))
+async fn begin(
+    State(panel): Shared,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Json<Value> {
+    let nonce = hex::encode(panel.nodes.nonce());
+    Json(json!({ "nonce": nonce, "address": caller(peer.ip(), &headers) }))
+}
+
+/// The installer needs the public address of a machine that does not know it.
+/// A proxy on this machine says for whom it asks, and nobody else is believed.
+/// Nothing is decided by this address, so a wrong one harms only who sent it.
+fn caller(peer: IpAddr, headers: &HeaderMap) -> IpAddr {
+    let peer = peer.to_canonical();
+    if !peer.is_loopback() {
+        return peer;
+    }
+    let named = headers.get_all("x-forwarded-for").iter().next_back();
+    let named =
+        named.and_then(|value| value.to_str().ok()?.rsplit(',').next()?.trim().parse().ok());
+    named.map_or(peer, |address: IpAddr| address.to_canonical())
 }
 
 fn bytes<const N: usize>(text: &str) -> Result<[u8; N], StatusCode> {
@@ -443,4 +462,20 @@ async fn link(State(panel): Shared, headers: HeaderMap) -> Reply {
         StatusCode::INTERNAL_SERVER_ERROR
     })?;
     Ok(Json(json!({ "link": link })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_proxy_on_this_machine_is_believed() {
+        let mut headers = HeaderMap::new();
+        let here = "127.0.0.1".parse().unwrap();
+        let there = "9.9.9.9".parse().unwrap();
+        assert_eq!(caller(here, &headers), here);
+        headers.insert("x-forwarded-for", "1.2.3.4, 8.8.8.8".parse().unwrap());
+        assert_eq!(caller(here, &headers).to_string(), "8.8.8.8");
+        assert_eq!(caller(there, &headers), there);
+    }
 }

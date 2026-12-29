@@ -26,3 +26,5 @@ They are in `page/i18n.js`, with English as the base. The language comes from th
 
 - Bans on all servers of OpenTrack. A player has another key on each server, so the launcher needs a common one first.
 - The reason why a card was refused.
+
+Put it behind a proxy with TLS on the same machine, which sets `X-Forwarded-For`. The installer then learns the public address of its machine from the panel.

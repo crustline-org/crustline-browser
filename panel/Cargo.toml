@@ -13,8 +13,8 @@ unsafe_code = "forbid"
 anyhow = "1"
 axum = { version = "0.8.9", features = ["json"] }
 clap = { version = "4", features = ["derive"] }
-crustline-core = { git = "https://github.com/crustline-org/crustline-core", rev = "283d1642248a44dff9f9b3e4471920bde20d1849" }
-crustline-net = { git = "https://github.com/crustline-org/crustline-core", rev = "283d1642248a44dff9f9b3e4471920bde20d1849" }
+crustline-core = { git = "https://github.com/crustline-org/crustline-core", rev = "9c93d78d64054ce3d83acf3ac768a03db0c5b991" }
+crustline-net = { git = "https://github.com/crustline-org/crustline-core", rev = "9c93d78d64054ce3d83acf3ac768a03db0c5b991" }
 getrandom = "0.4"
 
 hex = "0.4.3"
