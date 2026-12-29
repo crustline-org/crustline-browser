@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>For server owners · OpenTrack</title>
-  <meta name="description" content="Run one command next to your server. Players, bans and the server card are then in a ready panel on our site.">
+  <meta name="description" content="Run one command next to your server and fill in the card. Several servers can be shown as one project.">
   <link rel="icon" type="image/png" href="favicon.png?v=dev">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=dev">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,9 +38,9 @@
     <section class="intro intro--wide">
       <div class="intro__text">
         <h1 data-i18n="owners_h1">Show your server to OpenTrack players</h1>
-        <p class="lead" data-i18n="owners_lead">Run one command next to your server. Players, bans and the server card are then in a ready panel on our site.</p>
+        <p class="lead" data-i18n="owners_lead">Run one command next to your server and fill in the card. Several servers can be shown as one project.</p>
         <div class="actions">
-          <a class="button button--solid" href="connect.html" data-i18n="connect">Connect a server</a>
+          <a class="button button--solid" href="https://panel.opentrack.online/add" data-i18n="connect">Connect a server</a>
           <a class="button button--outline" href="https://panel.opentrack.online/" data-i18n="panel">Open the panel</a>
         </div>
       </div>
@@ -58,14 +58,14 @@
       <ol class="steps">
         <li>
           <h3 data-i18n="step1">Run the command</h3>
-          <p data-i18n="step1_text">It finds the game server, installs the program and connects it to us.</p>
+          <p data-i18n="step1_text">The page gives you the command and shows how the installation goes.</p>
         </li>
         <li>
-          <h3 data-i18n="step2">Open the panel</h3>
-          <p data-i18n="step2_text">The command prints a link. Check the name, add a line and a picture. You can suggest a mode of your own.</p>
+          <h3 data-i18n="step2">Fill in the card</h3>
+          <p data-i18n="step2_text">A name, a short line, a picture and a mode. Several servers have one common card.</p>
         </li>
         <li>
-          <h3 data-i18n="step3">Wait for our answer</h3>
+          <h3 data-i18n="step3">Send it to us</h3>
           <p data-i18n="step3_text">We look at the card. After that, the server appears in the launcher and in the game.</p>
         </li>
       </ol>
@@ -95,16 +95,12 @@
           <p data-i18n="a_free">No. The listing and the panel are free.</p>
         </details>
         <details>
-          <summary data-i18n="q_panel">Do I have to install a panel?</summary>
-          <p data-i18n="a_panel">No. It runs on panel.opentrack.online. Your server connects to it by itself, so no port has to be open for the panel.</p>
+          <summary data-i18n="q_restart">Do I have to restart the game server?</summary>
+          <p data-i18n="a_restart">Once. The page asks for a time: now, at night, or one that you choose. You can also do it yourself.</p>
         </details>
         <details>
-          <summary data-i18n="q_away">What if OpenTrack is unavailable?</summary>
-          <p data-i18n="a_away">Your game server keeps running. The list of bans is stored on your machine, so they hold. New ones from the panel wait until the connection is back.</p>
-        </details>
-        <details>
-          <summary data-i18n="q_rights">What can you do on my server?</summary>
-          <p data-i18n="a_rights">The panel changes bans, the card and the time of updates. It cannot run programs or read files on your machine.</p>
+          <summary data-i18n="q_ports">Do I have to open ports?</summary>
+          <p data-i18n="a_ports">The command opens port 7443 in ufw or firewalld. If your hosting has a firewall of its own, open the port there too. The panel says if it is closed.</p>
         </details>
         <details>
           <summary data-i18n="q_players">Can players join as before?</summary>
@@ -113,6 +109,11 @@
         <details>
           <summary data-i18n="q_changes">What does the command change?</summary>
           <p data-i18n="a_changes">It installs the Crustline program next to the game server, and adds a resource and a few settings to the game server. The earlier settings are kept in a copy.</p>
+          <p><span data-i18n="source">Source code</span>: <a href="https://github.com/crustline-org/crustline-core">crustline-core</a>, <a href="https://github.com/crustline-org/crustline-browser">crustline-browser</a>, <a href="install.sh">install.sh</a></p>
+        </details>
+        <details>
+          <summary data-i18n="q_rights">What can be done through the panel?</summary>
+          <p data-i18n="a_rights">See the players, change bans, the card and the time of updates. It cannot run programs or read files on your machine.</p>
         </details>
         <details>
           <summary data-i18n="q_address">Will others see the address of my server?</summary>

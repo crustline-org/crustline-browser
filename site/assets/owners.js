@@ -1,5 +1,5 @@
-// The pages for server owners: the language, the command and the links to one
-// question of the help page.
+// The pages for server owners: the language and the links to one question of
+// the help page.
 
 import { LOCALES, pickLocale } from "./i18n.js";
 import { OWNER_TEXTS } from "./i18n-owners.js";
@@ -44,22 +44,6 @@ menu.addEventListener("change", () => {
   applyLocale();
 });
 applyLocale();
-
-const copy = document.getElementById("copy");
-let timer;
-copy?.addEventListener("click", async () => {
-  const command = document.getElementById("command");
-  let result = "copied";
-  try {
-    await navigator.clipboard.writeText(command.textContent);
-  } catch {
-    getSelection().selectAllChildren(command);
-    result = "copy_failed";
-  }
-  copy.textContent = text(result);
-  clearTimeout(timer);
-  timer = setTimeout(() => (copy.textContent = text("copy")), 3000);
-});
 
 // The panel links to one answer, which has to be open then.
 function openAnswer() {

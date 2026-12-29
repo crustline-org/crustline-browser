@@ -1,7 +1,10 @@
 #!/bin/sh
 # Connects the game server on this machine to OpenTrack.
 #
-#   curl -fsSL https://opentrack.online/install.sh | sh
+#   curl -fsSL https://opentrack.online/install.sh | sh -s CODE
+#
+# https://panel.opentrack.online/add shows the command with a code. The page then
+# follows the installation. Without a code, the installer prints a link.
 #
 # It downloads the installer of Crustline and tells it three things: to ask
 # nothing, which panel may manage the server, and whose signatures to trust.
@@ -15,6 +18,14 @@ REPO_ID=e109ad2c1dea4df4142750d69423249c35cca875e29f6d9a7e8d9af9932107e4
 
 # A function, so that nothing runs if the download of this script breaks off.
 main() {
+    case ${1-} in
+    '' | -*) ;;
+    *)
+        code=$1
+        shift
+        set -- --code "$code" "$@"
+        ;;
+    esac
     script=$(mktemp)
     trap 'rm -f "$script"' EXIT
     trap 'exit 1' HUP INT TERM
