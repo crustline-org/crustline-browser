@@ -56,6 +56,17 @@ const SCHEMA: &str = "
         ban TEXT,
         UNIQUE (server, player)
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS pages (
+        id BLOB PRIMARY KEY,
+        code TEXT NOT NULL UNIQUE,
+        account BLOB REFERENCES accounts ON DELETE CASCADE,
+        expires INTEGER NOT NULL
+    ) STRICT, WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS page_servers (
+        page BLOB NOT NULL REFERENCES pages ON DELETE CASCADE,
+        server BLOB NOT NULL REFERENCES servers ON DELETE CASCADE,
+        UNIQUE (page, server)
+    ) STRICT;
 ";
 
 /// What somebody may do with a server. Each one may do what those before may.
@@ -81,6 +92,17 @@ impl Role {
 }
 
 pub type ServerId = [u8; 32];
+
+/// The hash of the token in the browser that has the page for new servers.
+pub type PageId = [u8; 32];
+
+/// A page on which somebody adds servers.
+pub struct Page {
+    pub code: String,
+    /// Who has it, once they have signed in on it.
+    pub account: Option<Uuid>,
+    pub servers: Vec<ServerId>,
+}
 
 pub struct Membership {
     pub server: ServerId,
@@ -211,6 +233,8 @@ impl Store {
             .execute("DELETE FROM sessions WHERE expires <= ?", [now])?;
         self.db
             .execute("DELETE FROM links WHERE expires <= ?", [now])?;
+        self.db
+            .execute("DELETE FROM pages WHERE expires <= ?", [now])?;
         Ok(())
     }
 
@@ -307,6 +331,91 @@ impl Store {
         )?;
         transaction.commit()?;
         Ok(Some(server))
+    }
+
+    pub fn add_page(&self, id: &PageId, code: &str, expires: u64) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO pages (id, code, expires) VALUES (?, ?, ?)",
+            params![id, code, expires],
+        )?;
+        Ok(())
+    }
+
+    pub fn page(&self, id: &PageId, now: u64) -> Result<Option<Page>> {
+        let page = self
+            .db
+            .query_row(
+                "SELECT code, account FROM pages WHERE id = ? AND expires > ?",
+                params![id, now],
+                |row| {
+                    let account: Option<[u8; 16]> = row.get(1)?;
+                    Ok(Page {
+                        code: row.get(0)?,
+                        account: account.map(Uuid::from_bytes),
+                        servers: Vec::new(),
+                    })
+                },
+            )
+            .optional()?;
+        let Some(mut page) = page else {
+            return Ok(None);
+        };
+        let mut query = self
+            .db
+            .prepare("SELECT server FROM page_servers WHERE page = ? ORDER BY rowid")?;
+        let servers = query.query_map([id], |row| row.get(0))?;
+        page.servers = servers.collect::<Result<_, _>>()?;
+        Ok(Some(page))
+    }
+
+    pub fn page_with_code(&self, code: &str, now: u64) -> Result<Option<PageId>> {
+        let found = self
+            .db
+            .query_row(
+                "SELECT id FROM pages WHERE code = ? AND expires > ?",
+                params![code, now],
+                |row| row.get(0),
+            )
+            .optional()?;
+        Ok(found)
+    }
+
+    /// Uses up the link of a server that was just installed. The server belongs
+    /// to whoever has the page. A link that was used before changes nothing.
+    pub fn add_to_page(&self, id: &PageId, link: &str, now: u64) -> Result<()> {
+        let Some((server, Role::Owner)) = self.link(link, now)? else {
+            return Ok(());
+        };
+        self.db.execute(
+            "INSERT INTO page_servers VALUES (?, ?) ON CONFLICT DO NOTHING",
+            params![id, server],
+        )?;
+        match self.page(id, now)?.and_then(|page| page.account) {
+            Some(account) => self.follow(link, account, now).map(drop),
+            None => {
+                self.db
+                    .execute("DELETE FROM links WHERE code = ?", [hash(link)])?;
+                Ok(())
+            }
+        }
+    }
+
+    /// Makes an account the owner of the servers on a page, and of those that
+    /// come to it later.
+    pub fn claim_page(&self, id: &PageId, account: Uuid) -> Result<()> {
+        let transaction = self.db.unchecked_transaction()?;
+        // Another account that has the page keeps it.
+        let changed = transaction.execute(
+            "UPDATE pages SET account = ?1 WHERE id = ?2 AND (account IS NULL OR account = ?1)",
+            params![account.as_bytes(), id],
+        )?;
+        ensure!(changed == 1, "the page belongs to somebody else");
+        transaction.execute(
+            "INSERT INTO members SELECT server, ?, ? FROM page_servers WHERE page = ?
+             ON CONFLICT DO UPDATE SET role = max(role, excluded.role)",
+            params![account.as_bytes(), Role::Owner as i64, id],
+        )?;
+        Ok(transaction.commit()?)
     }
 
     pub fn role(&self, server: &ServerId, account: Uuid) -> Result<Option<Role>> {

@@ -19,7 +19,16 @@ pub fn token() -> String {
 
 /// Part of a link that a person may have to type: `K7M4-Q2XP-9TRA`.
 pub fn code() -> String {
-    let letters = random::<12>().map(|byte| ALPHABET[usize::from(byte % 32)] as char);
+    groups(random::<12>())
+}
+
+/// Names a page for new servers in a command: `K7M4-Q2XP`. It lets nobody in.
+pub fn short_code() -> String {
+    groups(random::<8>())
+}
+
+fn groups<const N: usize>(bytes: [u8; N]) -> String {
+    let letters = bytes.map(|byte| ALPHABET[usize::from(byte % 32)] as char);
     let groups: Vec<String> = letters
         .chunks(4)
         .map(|group| group.iter().collect())

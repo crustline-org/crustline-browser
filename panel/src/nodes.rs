@@ -43,6 +43,8 @@ const MAX_BATCH: usize = 256 * 1024;
 const LINK_LIFETIME: u64 = 24 * 60 * 60_000;
 /// How long the result of a try to reach a server is kept.
 const REACH_LIFETIME: Duration = Duration::from_secs(60);
+/// The same for a failure, because the owner may be opening the port just now.
+const FAILURE_LIFETIME: Duration = Duration::from_secs(6);
 
 #[derive(Default)]
 pub struct Nodes {
@@ -295,10 +297,14 @@ impl Node {
     /// there is no public address to try.
     pub async fn is_reachable(&self, overview: &Value) -> Option<bool> {
         let mut reach = self.reach.lock().await;
-        if let Some((time, is_reachable)) = *reach
-            && time.elapsed() < REACH_LIFETIME
-        {
-            return is_reachable;
+        if let Some((time, is_reachable)) = *reach {
+            let lifetime = match is_reachable {
+                Some(false) => FAILURE_LIFETIME,
+                _ => REACH_LIFETIME,
+            };
+            if time.elapsed() < lifetime {
+                return is_reachable;
+            }
         }
         let is_reachable = try_address(overview).await;
         *reach = Some((Instant::now(), is_reachable));

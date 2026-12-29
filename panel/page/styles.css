@@ -103,3 +103,50 @@ input[type="file"] { width: 100%; border: 1px dashed var(--line-strong); border-
 .foot__row span { flex: 1 1 320px; max-width: 620px; }
 .foot__row .select { width: auto; }
 @media (max-width: 560px) { .top__server { flex: 1 1 100%; order: 3; } .top__end { gap: 14px; } .top__end .button--outline { padding-inline: 12px; } .brand__part { display: none; } }
+
+/* A card for several servers */
+.servers { display: grid; gap: 8px; }
+.servers__row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 48px; gap: 8px; }
+.servers__row .button { padding: 0; font-size: 20px; }
+.card__servers { padding: 0 20px 12px; }
+.card__servers li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; overflow-wrap: anywhere; }
+.card__servers span + span { color: var(--muted); white-space: nowrap; }
+.stack--wide { gap: 24px; }
+
+/* Adding servers */
+.add { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; padding-top: 12px; }
+.add aside { position: sticky; top: 24px; }
+.way { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 18px; }
+.way__rail { display: grid; grid-template-rows: 44px 1fr; justify-items: center; }
+.way__rail i { width: 2px; background: var(--line); }
+.way:last-child .way__rail i { display: none; }
+.way__dot { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; font-weight: 800; }
+.way--now .way__dot { border-color: var(--accent); background: var(--warm); }
+.way--done .way__dot { border-color: #2f6f4a; background: #2f6f4a; color: #fff; }
+.way--done .way__rail i { background: #2f6f4a; }
+.way__body { min-width: 0; padding-bottom: 44px; display: grid; gap: 18px; }
+.way__body > h2 { min-height: 44px; display: flex; align-items: center; }
+h3 { margin: 0; font-size: 18px; line-height: 1.3; }
+.command { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #0e0e0e; }
+.command code { flex: 1 1 280px; min-width: 0; font: 500 clamp(14px, 1.5vw, 17px)/1.6 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+.live { display: grid; gap: 12px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.lines { display: grid; gap: 10px; }
+.lines li { display: flex; gap: 12px; align-items: flex-start; }
+.lines li > div { min-width: 0; overflow-wrap: anywhere; }
+.lines .small, .tick .small, .links .small { color: var(--muted); }
+.mark { flex: 0 0 22px; height: 22px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+.mark--yes { background: #2f6f4a; color: #fff; }
+.mark--no { background: #e0a052; color: #151515; }
+.mark--wait { border: 2px solid var(--line-strong); border-top-color: var(--accent-text); animation: turn 1s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .mark--wait { animation: none; } }
+.ask { display: grid; gap: 12px; padding: 18px 20px; border: 1px solid var(--accent); border-radius: 12px; background: #2a231a; }
+.ask > * { min-width: 0; }
+.ask .input { flex: 1 1 180px; width: 100%; min-width: 0; max-width: 340px; padding-inline: 10px; }
+.tick { display: flex; gap: 12px; align-items: center; min-height: 44px; font-weight: 600; overflow-wrap: anywhere; }
+.tick input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+.links li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 11px 0; border-top: 1px solid var(--line); font-weight: 700; }
+.panel--good p { color: #dcefe3; }
+.panel--good .button { border-color: var(--good); color: #dcefe3; }
+@media (max-width: 960px) { .add { grid-template-columns: minmax(0, 1fr); } .add aside { position: static; max-width: 440px; } }
+@media (max-width: 560px) { .way { grid-template-columns: minmax(0, 1fr); } .way__rail { display: none; } .command .button { width: 100%; } }

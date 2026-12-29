@@ -45,6 +45,10 @@ async fn file(Path(name): Path<String>) -> Response {
     match name.as_str() {
         "app.js" => send(SCRIPT, include_bytes!("../page/app.js")),
         "i18n.js" => send(SCRIPT, include_bytes!("../page/i18n.js")),
+        "kit.js" => send(SCRIPT, include_bytes!("../page/kit.js")),
+        "card.js" => send(SCRIPT, include_bytes!("../page/card.js")),
+        "add.js" => send(SCRIPT, include_bytes!("../page/add.js")),
+        "add" => document(),
         "styles.css" => send(
             "text/css; charset=utf-8",
             include_bytes!("../page/styles.css"),
