@@ -14,7 +14,7 @@ Owners manage their servers at panel.opentrack.online without running a panel th
 cargo run -- --address http://localhost:8090 --listen 127.0.0.1:8090
 ```
 
-On the internet, a web server with a certificate stands before it and passes everything on. It has to allow requests of 30 seconds. `--address` is what browsers and servers use. Changing its domain later makes all passkeys useless.
+On the internet, a web server with a certificate stands before it and passes everything on. It has to allow requests of 30 seconds and runs on the same machine, because only then its `X-Forwarded-For` is believed: from it, the installer learns the public address of its machine. `--address` is what browsers and servers use. Changing its domain later makes all passkeys useless.
 
 `panel.db` holds who may manage which server. Back it up. Links and sessions in it are hashed.
 
@@ -26,5 +26,3 @@ They are in `page/i18n.js`, with English as the base. The language comes from th
 
 - Bans on all servers of OpenTrack. A player has another key on each server, so the launcher needs a common one first.
 - The reason why a card was refused.
-
-Put it behind a proxy with TLS on the same machine, which sets `X-Forwarded-For`. The installer then learns the public address of its machine from the panel.
