@@ -22,7 +22,7 @@ On the internet, a web server with a certificate stands before it and passes eve
 
 ### In a container
 
-`Dockerfile` makes an image that keeps the database in `/data` and listens on port 8090. The workflow `Panel image` builds it by hand and puts it into the packages of this repository.
+`Dockerfile` makes an image that keeps the database in `/data` and listens on port 8090. The workflow `Panel image` builds it for a tag such as `panel-1`, or by hand, and puts it into the packages of this repository.
 
 ```sh
 docker build -t panel -f panel/Dockerfile .   # in the root of the repository

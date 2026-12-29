@@ -1,9 +1,11 @@
 # Builds the container of the panel and puts it into the packages of this
-# repository. Only by hand, because it replaces nothing by itself: the hosting
-# is told which image to run.
+# repository, by hand or for a tag such as panel-1. It replaces nothing by
+# itself: the hosting is told which image to run.
 name: Panel image
 on:
   workflow_dispatch:
+  push:
+    tags: ["panel-*"]
 permissions:
   contents: read
   packages: write
