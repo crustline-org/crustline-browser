@@ -5,6 +5,7 @@
 //! ([`owners`]), and a link from the machine of a server makes its owner.
 
 pub mod adding;
+pub mod backup;
 pub mod nodes;
 pub mod owners;
 mod page;
@@ -31,6 +32,8 @@ use crate::store::{Role, ServerId, Store};
 pub struct Panel {
     /// How browsers and servers reach the panel, such as `https://panel.example`.
     origin: String,
+    /// Whether every request comes through a proxy that names the caller.
+    is_behind_proxy: bool,
     network: Network,
     store: Mutex<Store>,
     nodes: Nodes,
@@ -55,6 +58,7 @@ impl Panel {
             .build()?;
         Ok(Self {
             origin: url.origin().ascii_serialization(),
+            is_behind_proxy: false,
             network,
             store: Mutex::new(store),
             nodes: Nodes::default(),
@@ -63,6 +67,17 @@ impl Panel {
             installers: Installers::default(),
             approved: Mutex::default(),
         })
+    }
+
+    /// For a hosting where only its proxy can reach the panel.
+    pub fn behind_proxy(mut self, is_behind: bool) -> Self {
+        self.is_behind_proxy = is_behind;
+        self
+    }
+
+    /// Grows with every change of the database.
+    pub fn changes(&self) -> u64 {
+        self.store().changes()
     }
 
     fn store(&self) -> MutexGuard<'_, Store> {
