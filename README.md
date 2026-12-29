@@ -31,6 +31,10 @@ Then open <http://localhost:8080>.
 
 The "Add your server" button in the header and the button in the owners section lead to https://crustline.online/, the site of the network this hub runs on. Servers join the hub through Crustline.
 
+## Panel for owners
+
+[`panel/`](panel/README.md) is the program behind panel.opentrack.online.
+
 ## Languages
 
 The interface is translated in `site/assets/i18n.js`. English is the base, and a text missing in another language falls back to it. To add a language, add one more block with the same keys.
