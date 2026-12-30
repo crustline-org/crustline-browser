@@ -4,7 +4,7 @@
 import { LOCALES } from "./i18n.js";
 import {
   $, Failure, ago, ask, button, chips, copyButton, date, days, el, explain, field, gameName, head, locale, main, p, panel, register, row, saved,
-  setLocale, show, signIn, t, tell,
+  setLocale, show, signIn, t, tOpen, tell,
 } from "./kit.js";
 import { showAdd } from "./add.js";
 import { cardsWith, editor, sendCards } from "./card.js";
@@ -72,14 +72,14 @@ async function showLink(code, isSignedIn) {
 
 // Overview
 
-function situation({ is_here, overview, is_reachable, is_approved, seen }, base) {
+function situation({ is_here, overview, is_reachable, is_approved, is_open, is_refused, seen }, base) {
   if (!overview) return { title: t("wait_title"), text: t("wait_text"), rows: ["now", "later", "later", "later"] };
   const isPublic = overview.visibility === "public";
   const door = is_reachable === false ? "no" : is_reachable === null ? "now" : "yes";
-  const card = is_approved ? "yes" : "now";
+  const card = is_refused ? "no" : is_approved && isPublic ? "yes" : "now";
   const game = overview.addresses.find((address) => address.purpose === "game");
   if (!is_here) {
-    return { title: t("away_title"), text: t("away_text", { ago: ago(seen) }), rows: ["no", "later", is_approved ? "yes" : "later", "later"], action: [t("away_action"), "https://opentrack.online/help.html#away"] };
+    return { title: t("away_title"), text: t("away_text", { ago: ago(seen) }), rows: ["no", "later", is_approved && isPublic ? "yes" : "later", "later"], action: [t("away_action"), "https://opentrack.online/help.html#away"] };
   }
   if (is_reachable === false) {
     const port = overview.addresses.find((address) => address.purpose === "sign_in")?.port ?? 7443;
@@ -87,8 +87,9 @@ function situation({ is_here, overview, is_reachable, is_approved, seen }, base)
   }
   if (!isPublic) {
     const address = game ? `${game.host}:${game.port}` : "";
-    return { title: t("fresh_title"), text: t("fresh_text", { game: gameName(overview.game), address }), rows: ["yes", door, "now", "later"], action: [t("fresh_action"), `${base}/card`] };
+    return { title: t("fresh_title"), text: tOpen(is_open, "fresh_text", { game: gameName(overview.game), address }), rows: ["yes", door, "now", "later"], action: [t("fresh_action"), `${base}/card`] };
   }
+  if (is_refused) return { title: t("refused_title"), text: t("refused_text"), rows: ["yes", door, "no", "no"] };
   if (!is_approved) return { title: t("review_title"), text: t("review_text"), rows: ["yes", door, "now", "later"], action: [t("review_action"), `${base}/card`] };
   if (overview.game_state === "silent") return { title: t("silent_title"), text: t("silent_text"), rows: ["yes", door, "yes", "no"] };
   return { title: t("listed_title"), text: t("listed_text"), rows: ["yes", door, "yes", "yes"], action: [t("listed_action"), `${base}/players`] };
@@ -110,6 +111,8 @@ async function showHome(server, isCurrent) {
   const base = `#/${server.id}`;
   const draw = async () => {
     const state = await ask(`/servers/${server.id}`);
+    const card = state.is_open && state.is_here && server.role !== "bans" ? await ask(`/servers/${server.id}/card`).catch(() => null) : null;
+    const rejected = card && pictureChecks([card]).find((line) => line.className === "bad");
     if (!isCurrent()) return;
     const { overview } = state;
     const now = situation(state, base);
@@ -120,13 +123,14 @@ async function showHome(server, isCurrent) {
       el("section", { class: "panel", "aria-live": "polite" },
         el("div", { class: "head" }, el("h1", {}, now.title), p(now.text)),
         action ? row(el("a", { class: "button button--solid", href: action[1] }, action[0])) : null,
-        el("ol", { class: "steps" }, names.map((name, at) => step(t(name), now.rows[at])))),
+        el("ol", { class: "steps" }, names.map((name, at) => step(name === "step_card" ? tOpen(state.is_open, name) : t(name), now.rows[at])))),
       overview && state.is_here && overview.game_state !== "answers" && !NEEDS_NO_RESTART.includes(overview.game)
         ? el("section", { class: "panel" }, el("h2", {}, t("restart_title")), p(t("restart_text"))) : null,
       overview ? el("div", { class: "grid" },
         figure(t("now_playing"), state.is_here && overview.players !== null ? `${overview.players} / ${overview.max_players}` : t("unknown"), t("show_players"), `${base}/players`),
         figure(t("active_bans"), overview.active_bans, t("show_bans"), `${base}/bans`),
         canChange ? figure(t("program"), overview.version, t("updates_itself"), `${base}/settings`) : null) : null,
+      rejected ? el("section", { class: "panel panel--warm" }, el("h2", {}, t("card_picture")), rejected, row(el("a", { class: "button button--outline", href: `${base}/card` }, t("review_action")))) : null,
       server.role === "owner" && !state.is_phrase_saved ? el("section", { class: "panel panel--warm" },
         el("h2", {}, t("words_title")), p(t("words_text")),
         row(button(t("words_done"), "outline", async () => { await ask(`/servers/${server.id}/phrase-saved`, "POST"); await draw(); }))) : null);
@@ -284,22 +288,34 @@ async function showBans(server, isCurrent) {
 
 // Card
 
+/** Says which pictures players do not see yet, or will not see. */
+function pictureChecks(cards) {
+  const told = new Set();
+  const lines = cards.flatMap((card) => [[card.project?.name, card.project?.picture, card.review.pictures.project], [card.name, card.picture, card.review.pictures.own]]);
+  return lines.filter(([, picture, state]) => {
+    if (!["waiting", "rejected"].includes(state) || told.has(picture)) return false;
+    return told.add(picture);
+  }).map(([name, , state]) => p(`${name}: ${t(`picture_${state}`)}`, state === "rejected" ? "bad" : "small"));
+}
+
 async function showCard(server) {
   const { cards, look, project } = await cardsWith(server.id, servers);
   const form = editor({ look, project, onChange: () => preview() });
   const isPublic = cards.every((card) => card.is_public);
+  const isOpen = cards[0].review.is_open;
+  const checks = isOpen && isPublic ? pictureChecks(cards) : [];
   const preview = () => { shown.replaceChildren(form.preview()); };
   const shown = el("div", { class: "stack" });
-  const send = button(t(isPublic ? "card_send_again" : "card_send"), "solid", async () => {
+  const send = button(tOpen(isOpen, isPublic ? "card_send_again" : "card_send"), "solid", async () => {
     await sendCards(form.value());
     await render(true);
-    tell(t("card_sent"));
+    tell(tOpen(isOpen, "card_sent"));
   });
   show(head(t("card")),
     el("section", { class: "panel" },
-      el("div", { class: "editor" }, form.node, el("div", { class: "stack" }, el("span", { class: "label" }, t("card_preview")), shown)),
+      el("div", { class: "editor" }, form.node, el("div", { class: "stack" }, el("span", { class: "label" }, t("card_preview")), shown, checks)),
       el("div", { class: "end stack" }, isPublic ? null : p(t(cards.length > 1 ? "card_warning_many" : "card_warning")), row(send))),
-    p(t("card_later")));
+    p(tOpen(isOpen, "card_later")));
   form.setCards(cards);
 }
 
@@ -362,7 +378,7 @@ async function showSettings(server) {
     server.role === "owner" ? membersPanel(server) : null,
   ]);
   const address = field(t("address_label"), { value: card.address, spellcheck: "false" });
-  const { is_approved, ...present } = card;
+  const { review, ...present } = card;
   let sure = false;
   show(head(t("settings")),
     el("div", { class: "grid grid--wide" },

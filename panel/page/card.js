@@ -205,7 +205,7 @@ export function editor({ look = EMPTY, project = null, onChange, isEarly = false
   drawList();
   left.textContent = t("card_left", { count: MAX.summary - [...summary.input.value].length });
   drop.hidden = !picture;
-  const node = el("div", { class: "stack stack--wide" }, el("div", { class: "fields" }, name.box, slots.box), listBox, summary.box, modes.box, own.box, spoken.box, file.box);
+  const node = el("div", { class: "stack stack--wide" }, el("div", { class: "fields" }, name.box, slots.box), file.box, listBox, summary.box, modes.box, own.box, spoken.box);
   return { node, setCards, value, preview, problem, focus: () => name.input.focus() };
 }
 
@@ -220,7 +220,7 @@ function commonName(names) {
 export async function sendCards({ title, common, cards, dropped }) {
   if (!title || cards.some((card) => !card.name.trim())) throw new Failure("server_name");
   const put = async (id, change) => {
-    const { is_approved, ...present } = await ask(`/servers/${id}/card`);
+    const { review, ...present } = await ask(`/servers/${id}/card`);
     await ask(`/servers/${id}/card`, "PUT", { ...present, ...change(present) });
   };
   const ids = cards.map((card) => card.id);

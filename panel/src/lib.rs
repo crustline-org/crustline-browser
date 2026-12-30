@@ -6,25 +6,25 @@
 
 pub mod adding;
 pub mod backup;
+pub mod listing;
 pub mod nodes;
 pub mod owners;
 mod page;
 pub mod secret;
 pub mod store;
 
-use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use axum::Router;
 use crustline_core::record::Network;
-use serde::Deserialize;
 use webauthn_rs::prelude::{Url, Webauthn, WebauthnBuilder};
 
 pub use crustline_net::system_clock as now;
 
 use crate::adding::Installers;
+use crate::listing::Listing;
 use crate::nodes::Nodes;
 use crate::owners::Ceremonies;
 use crate::store::{Role, ServerId, Store};
@@ -40,8 +40,7 @@ pub struct Panel {
     webauthn: Webauthn,
     ceremonies: Ceremonies,
     installers: Installers,
-    /// The servers in the signed list of the launcher, in hexadecimal.
-    approved: Mutex<HashSet<String>>,
+    listing: Mutex<Listing>,
 }
 
 impl Panel {
@@ -65,7 +64,7 @@ impl Panel {
             webauthn,
             ceremonies: Ceremonies::default(),
             installers: Installers::default(),
-            approved: Mutex::default(),
+            listing: Mutex::default(),
         })
     }
 
@@ -91,30 +90,13 @@ impl Panel {
         Ok(format!("{}/{code}", self.origin))
     }
 
-    fn is_approved(&self, server: &ServerId) -> bool {
-        let approved = self.approved.lock().unwrap_or_else(PoisonError::into_inner);
-        approved.contains(&hex::encode(server))
+    fn listing(&self) -> MutexGuard<'_, Listing> {
+        self.listing.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Takes the list that the launcher shows. The panel only tells owners about
-    /// it, so the signature is left to the launcher.
+    /// Takes the list that the launcher shows.
     pub fn set_approved(&self, list: &str) -> Result<()> {
-        #[derive(Deserialize)]
-        struct Outer {
-            signed: String,
-        }
-        #[derive(Deserialize)]
-        struct Inner {
-            servers: Vec<Entry>,
-        }
-        #[derive(Deserialize)]
-        struct Entry {
-            id: String,
-        }
-        let Outer { signed } = serde_json::from_str(list)?;
-        let Inner { servers } = serde_json::from_str(&signed)?;
-        let ids = servers.into_iter().map(|server| server.id).collect();
-        *self.approved.lock().unwrap_or_else(PoisonError::into_inner) = ids;
+        *self.listing() = Listing::read(list)?;
         Ok(())
     }
 

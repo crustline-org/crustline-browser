@@ -554,7 +554,9 @@ async fn overview(State(panel): Shared, person: Person, Path(server): Path<Strin
         "seen": known.seen,
         "overview": known.overview,
         "is_reachable": reachable,
-        "is_approved": panel.is_approved(&id),
+        "is_open": panel.listing().is_open,
+        "is_approved": panel.listing().is_approved(&id),
+        "is_refused": panel.listing().is_refused(&id),
         "is_phrase_saved": known.phrase_saved,
     })))
 }
@@ -660,7 +662,10 @@ async fn lift_ban(
 async fn card(State(panel): Shared, person: Person, Path(server): Path<String>) -> Reply {
     let id = panel.allow(&person, &server, Role::Full)?;
     let mut card = panel.ask(&id, "GET", "/api/card", None).await?;
-    card["is_approved"] = panel.is_approved(&id).into();
+    let listing = panel.listing();
+    let pictures = listing.pictures(&id, &card);
+    card["review"] = json!({ "is_open": listing.is_open, "pictures": pictures });
+    drop(listing);
     Ok(Json(card))
 }
 

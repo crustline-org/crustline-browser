@@ -1,7 +1,7 @@
 // The page on which somebody adds servers: one command, one card, one button.
 // It keeps asking what the command does on the machine of the server.
 
-import { $, Failure, ask, button, copyButton, el, explain, gameName, locale, main, p, register, row, saved, show, signIn, t } from "./kit.js";
+import { $, Failure, ask, button, copyButton, el, explain, gameName, locale, main, p, register, row, saved, show, signIn, t, tOpen } from "./kit.js";
 import { cardsWith, editor, sendCards } from "./card.js";
 
 const PAUSE = 2_000;
@@ -56,6 +56,12 @@ export function showAdd(servers, restart) {
   const mark = (at, isDone, isNow) => {
     steps[at].className = `way${isDone ? " way--done" : isNow ? " way--now" : ""}`;
     steps[at].querySelector(".way__dot").textContent = isDone ? "✓" : String(at + 1);
+  };
+
+  /** The list of the launcher decides whether servers wait for a check. */
+  const drawTexts = () => {
+    steps[2].querySelector("h2").textContent = tOpen(state?.is_open, "add_step_send");
+    send.textContent = tOpen(state?.is_open, "card_send");
   };
 
   const send = button(t("card_send"), "solid", async () => {
@@ -246,7 +252,7 @@ export function showAdd(servers, restart) {
     if (finish.dataset.kind === kind) return;
     finish.dataset.kind = kind;
     finish.replaceChildren(...(isAllSent ? [el("div", { class: "panel panel--good", role: "status" },
-      el("h3", {}, t(state.servers.length > 1 ? "add_sent_many" : "add_sent")), p(t("add_sent_text")),
+      el("h3", {}, tOpen(state.is_open, state.servers.length > 1 ? "add_sent_many" : "add_sent")), p(tOpen(state.is_open, "add_sent_text")),
       row(el("a", { class: "button button--outline", href: "/" }, t("take"))))] : [form3]));
   };
 
@@ -262,6 +268,7 @@ export function showAdd(servers, restart) {
         $("person").hidden = !servers;
         if (!groups && servers) await loadGroups();
         else if (groups && before === 0 && fresh().length) await loadGroups();
+        drawTexts();
         drawLive();
         drawCommand();
         drawCards();

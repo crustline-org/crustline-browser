@@ -32,6 +32,9 @@ export function t(key, values = {}) {
   return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
 }
 
+/** Texts that differ when servers are shown without waiting for a check. */
+export const tOpen = (isOpen, key, values) => t(isOpen ? `open_${key}` : key, values);
+
 // Building the page
 
 /** An element with attributes, listeners (`onclick`) and children. */
