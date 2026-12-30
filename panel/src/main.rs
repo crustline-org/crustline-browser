@@ -45,7 +45,7 @@ struct Options {
     /// The signed list of servers that the launcher shows.
     #[arg(
         long,
-        default_value = "https://raw.githubusercontent.com/crustline-org/opentrack-launcher/main/brand/approved.json"
+        default_value = "https://opentrack-server-pictures.b-cdn.net/approved.json"
     )]
     approved: String,
 }
