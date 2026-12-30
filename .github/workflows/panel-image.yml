@@ -1,0 +1,25 @@
+# Builds the container of the panel and puts it into the packages of this
+# repository, by hand or for a tag such as panel-1. It replaces nothing by
+# itself: the hosting is told which image to run.
+name: Panel image
+on:
+  workflow_dispatch:
+  push:
+    tags: ["panel-*"]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and push
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/opentrack-panel
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --tag "$IMAGE:$GITHUB_SHA" --file panel/Dockerfile .
+          docker push "$IMAGE:$GITHUB_SHA"
+          echo "$IMAGE:$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
