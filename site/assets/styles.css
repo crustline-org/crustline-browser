@@ -147,13 +147,15 @@ img.game__badge { background: transparent; }
 .owners h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
 .owners p { margin: 0; color: var(--muted); max-width: 640px; }
 .owners, .list { scroll-margin-top: 80px; }
-.owners .button { margin-top: 18px; }
+.owners__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .foot { border-top: 1px solid var(--line); }
 .foot__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 28px; font-size: 14px; color: var(--muted); }
 .foot__row span:first-child { max-width: 620px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #151515; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 8px; }
 
 @media (max-width: 900px) {
+  .top__row { gap: 12px 16px; }
+  .nav { gap: 4px 16px; font-size: 14px; }
   .toolbar__menus { margin-left: 0; }
 }
 
@@ -218,4 +220,9 @@ img.game__badge { background: transparent; }
   .no-players .servers tbody .cell-players, .servers tbody .cell-players.is-empty { display: none; }
   .servers .button { min-height: 40px; padding: 0 16px; font-size: 13px; }
   .foot__row { padding-block: 22px; }
+}
+
+/* The smallest phones have no room for the whole name of a language. */
+@media (max-width: 360px) {
+  .top__row:has(.top__add) .select { max-width: 92px; }
 }

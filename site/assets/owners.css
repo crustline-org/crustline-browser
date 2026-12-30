@@ -1,0 +1,41 @@
+/* Pages for server owners. The colors and the header come from styles.css. */
+.guide main { padding-block: 44px 72px; display: flex; flex-direction: column; gap: 56px; }
+.guide h1 { margin: 0; font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -1px; overflow-wrap: anywhere; }
+.guide h2 { margin: 0 0 16px; font-size: 26px; font-weight: 800; line-height: 1.25; }
+.guide h3 { margin: 0; font-size: 20px; font-weight: 800; }
+.guide main p { margin: 0; color: #bdb8ae; max-width: 760px; }
+.guide main p + p, .guide main ul + p, .guide .code + p { margin-top: 14px; }
+.guide main p.strong { color: var(--text); font-weight: 700; }
+.guide main p.lead { font-size: 18px; max-width: 680px; }
+.guide main ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.intro { display: flex; flex-direction: column; gap: 16px; }
+.intro--wide { flex-flow: row wrap; align-items: center; gap: 40px 64px; }
+.intro--wide h1 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; letter-spacing: -1.5px; }
+.intro__text { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.guide main p + .actions { margin-top: 20px; }
+.sample { flex: 1 1 300px; max-width: 440px; border: 1px solid var(--accent); border-radius: 16px; overflow: hidden; background: var(--surface); }
+.sample svg { display: block; width: 100%; }
+.sample__text { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.sample__row { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
+.sample__row strong { color: var(--text); }
+.sample small { color: var(--muted); font-size: 14px; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px; }
+.steps li { counter-increment: step; border-top: 2px solid var(--accent); padding-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.steps li::before { content: counter(step); font: 700 15px var(--mono); color: var(--accent-text); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 32px; }
+.pair > * { min-width: 0; }
+.code { margin: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #0f0f0f; color: var(--text); font: 500 14px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.code--big { padding: 24px; font-size: clamp(15px, 1.7vw, 20px); }
+.answers details { border-top: 1px solid var(--line); padding: 14px 0; scroll-margin-top: 90px; }
+.answers summary { padding: 6px 0; font-size: 18px; font-weight: 700; cursor: pointer; }
+.answers details p { padding: 6px 0 4px; }
+.answers .code { margin-top: 12px; max-width: 760px; }
+.guide main p.warning { margin-top: 24px; padding: 18px 20px; border-radius: 12px; background: #33291d; color: #e6dccb; }
+.foot__links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+@media (max-width: 640px) {
+  .guide main { padding-block: 28px 48px; gap: 40px; }
+  .top__panel { padding: 0 14px; font-size: 14px; min-height: 40px; }
+  .guide .top__row { flex-wrap: wrap; }
+}
