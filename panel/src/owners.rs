@@ -21,8 +21,8 @@ use webauthn_rs::prelude::{
 };
 
 use crate::nodes::Silent;
-use crate::store::{Role, ServerId, Waiting};
-use crate::{Panel, now, secret};
+use crate::store::{PageId, Role, ServerId, Waiting};
+use crate::{Panel, adding, now, secret};
 
 const DAY: u64 = 24 * 60 * 60_000;
 const SESSION_LIFETIME: u64 = 90 * DAY;
@@ -30,9 +30,11 @@ const INVITATION_LIFETIME: u64 = 7 * DAY;
 /// How long somebody may take to confirm on their computer or phone.
 const CEREMONY_LIFETIME: Duration = Duration::from_secs(5 * 60);
 const MAX_CEREMONIES: usize = 20_000;
-/// A picture of a card in Base64 and the texts.
-const MAX_BODY: usize = 160 * 1024;
+/// The pictures of a server and its project in Base64, and the texts.
+const MAX_BODY: usize = 320 * 1024;
 const MAX_NAME: usize = 32;
+/// The name of a cookie.
+const SESSION: &str = "session";
 /// Pages of other sites cannot send it.
 const FROM_PAGE: &str = "x-panel";
 
@@ -41,9 +43,15 @@ enum Ceremony {
         state: PasskeyRegistration,
         account: Uuid,
         name: String,
-        code: String,
+        claim: Claim,
     },
     SignIn(DiscoverableAuthentication),
+}
+
+/// What makes somebody the owner of a server.
+enum Claim {
+    Link(String),
+    Page(PageId),
 }
 
 /// Those that somebody is about to confirm. The oldest gives way to a new one.
@@ -156,6 +164,7 @@ pub fn router() -> Router<Arc<Panel>> {
         .route("/servers/{server}/phrase-saved", post(phrase_saved))
         .route("/servers/{server}/members", get(members).post(invite))
         .route("/servers/{server}/members/{account}", delete(remove_member))
+        .merge(adding::pages())
         .layer(middleware::from_fn(only_from_page))
         .layer(DefaultBodyLimit::max(MAX_BODY));
     Router::new().nest("/api", api)
@@ -175,16 +184,18 @@ async fn only_from_page(request: Request, next: Next) -> Response {
 
 impl Panel {
     /// A browser gives a cookie with this prefix back only to this very domain.
-    fn cookie_name(&self) -> &'static str {
-        if self.origin.starts_with("https://") {
-            "__Host-session"
-        } else {
-            "session"
-        }
+    fn cookie_name(&self, name: &str) -> String {
+        let is_encrypted = self.origin.starts_with("https://");
+        format!("{}{name}", if is_encrypted { "__Host-" } else { "" })
     }
 
-    fn cookie(&self, token: &str, lifetime: u64) -> [(header::HeaderName, String); 1] {
-        let name = self.cookie_name();
+    pub(crate) fn cookie(
+        &self,
+        name: &str,
+        token: &str,
+        lifetime: u64,
+    ) -> [(header::HeaderName, String); 1] {
+        let name = self.cookie_name(name);
         let secure = if name.starts_with("__") {
             "; Secure"
         } else {
@@ -196,13 +207,14 @@ impl Panel {
         [(header::SET_COOKIE, cookie)]
     }
 
-    fn token<'a>(&self, headers: &'a HeaderMap) -> Option<&'a str> {
+    pub(crate) fn token<'a>(&self, name: &str, headers: &'a HeaderMap) -> Option<&'a str> {
+        let name = self.cookie_name(name);
         let cookies = headers.get(header::COOKIE)?.to_str().ok()?;
         let mut cookies = cookies
             .split(';')
             .filter_map(|pair| pair.trim().split_once('='));
         cookies
-            .find(|(name, _)| *name == self.cookie_name())
+            .find(|(known, _)| *known == name)
             .map(|(_, token)| token)
     }
 
@@ -210,18 +222,20 @@ impl Panel {
         let token = secret::token();
         self.store()
             .add_session(&token, account, now() + SESSION_LIFETIME)?;
-        Ok(self.cookie(&token, SESSION_LIFETIME))
+        Ok(self.cookie(SESSION, &token, SESSION_LIFETIME))
     }
 }
 
 /// Whoever has signed in.
-struct Person(Uuid);
+pub(crate) struct Person(pub Uuid);
 
 impl FromRequestParts<Arc<Panel>> for Person {
     type Rejection = Failure;
 
     async fn from_request_parts(parts: &mut Parts, panel: &Arc<Panel>) -> Result<Self, Failure> {
-        let token = panel.token(&parts.headers).ok_or(Failure::SignIn)?;
+        let token = panel
+            .token(SESSION, &parts.headers)
+            .ok_or(Failure::SignIn)?;
         let account = panel.store().session(token, now())?;
         Ok(Self(account.ok_or(Failure::SignIn)?))
     }
@@ -229,20 +243,32 @@ impl FromRequestParts<Arc<Panel>> for Person {
 
 #[derive(Deserialize)]
 struct NewAccount {
-    code: String,
+    /// Not there on the page for new servers.
+    code: Option<String>,
     #[serde(default)]
     name: String,
 }
 
-/// Only a link makes an account, so there are none without a server.
-async fn begin_register(State(panel): Shared, body: Body<NewAccount>) -> Reply {
+/// Only a link or a page with a server makes an account, so there are none
+/// without a server.
+async fn begin_register(State(panel): Shared, headers: HeaderMap, body: Body<NewAccount>) -> Reply {
     let Json(NewAccount { code, name }) = body?;
     let name: String = name.chars().filter(|letter| !letter.is_control()).collect();
     let name = name.trim().to_owned();
     if name.chars().count() > MAX_NAME {
         return Err(Failure::Malformed);
     }
-    let (server, _) = panel.store().link(&code, now())?.ok_or(Failure::Link)?;
+    let (server, claim) = match code {
+        Some(code) => {
+            let (server, _) = panel.store().link(&code, now())?.ok_or(Failure::Link)?;
+            (server, Claim::Link(code))
+        }
+        None => {
+            let (id, page) = panel.page(&headers)?;
+            let server = page.servers.first().ok_or(Failure::Link)?;
+            (*server, Claim::Page(id))
+        }
+    };
     let shown = match name.as_str() {
         "" => panel.name_of(&server).await,
         name => name.to_owned(),
@@ -261,7 +287,7 @@ async fn begin_register(State(panel): Shared, body: Body<NewAccount>) -> Reply {
         state,
         account,
         name,
-        code,
+        claim,
     });
     Ok(Json(json!({ "id": id, "options": options["publicKey"] })))
 }
@@ -281,7 +307,7 @@ async fn finish_register(
         state,
         account,
         name,
-        code,
+        claim,
     }) = panel.ceremonies.take(&id)
     else {
         return Err(Failure::Passkey);
@@ -293,9 +319,22 @@ async fn finish_register(
     let server = {
         let store = panel.store();
         // Somebody else may have been quicker.
-        store.link(&code, now())?.ok_or(Failure::Link)?;
-        store.add_account(account, &name, &passkey, now())?;
-        store.follow(&code, account, now())?.ok_or(Failure::Link)?
+        match claim {
+            Claim::Link(code) => {
+                store.link(&code, now())?.ok_or(Failure::Link)?;
+                store.add_account(account, &name, &passkey, now())?;
+                store.follow(&code, account, now())?.ok_or(Failure::Link)?
+            }
+            Claim::Page(id) => {
+                let page = store.page(&id, now())?.ok_or(Failure::Link)?;
+                let is_free = page.account.is_none();
+                let server = page.servers.first().filter(|_| is_free);
+                let server = *server.ok_or(Failure::Link)?;
+                store.add_account(account, &name, &passkey, now())?;
+                store.claim_page(&id, account)?;
+                server
+            }
+        }
     };
     let cookie = panel.begin_session(account)?;
     Ok((cookie, Json(json!({ "server": hex::encode(server) }))))
@@ -333,10 +372,10 @@ async fn finish_sign_in(
 }
 
 async fn sign_out(State(panel): Shared, headers: HeaderMap) -> Result<impl IntoResponse, Failure> {
-    if let Some(token) = panel.token(&headers) {
+    if let Some(token) = panel.token(SESSION, &headers) {
         panel.store().end_session(token)?;
     }
-    Ok((panel.cookie("", 0), Json(json!({}))))
+    Ok((panel.cookie(SESSION, "", 0), Json(json!({}))))
 }
 
 async fn me(State(panel): Shared, Person(account): Person) -> Reply {
@@ -408,7 +447,7 @@ impl Panel {
     }
 
     /// Asks the server, or says what it said last.
-    async fn overview(&self, server: &ServerId) -> Result<Option<Value>, Failure> {
+    pub(crate) async fn overview(&self, server: &ServerId) -> Result<Option<Value>, Failure> {
         match self.ask(server, "GET", "/api/overview", None).await {
             Ok(overview) => {
                 self.store().keep_overview(server, &overview)?;

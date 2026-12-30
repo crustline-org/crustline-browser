@@ -188,3 +188,105 @@ async fn the_installer_learns_its_address() {
     let (_, body) = stand().post("begin", "", json!({})).await;
     assert_eq!(body["address"], "9.9.9.9");
 }
+
+struct Page {
+    cookie: String,
+    code: String,
+}
+
+impl Stand {
+    async fn page(&self) -> Page {
+        let request = Request::post("/api/add")
+            .header("x-panel", "1")
+            .header("content-type", "application/json")
+            .body(Body::from("{}"));
+        let answer = self.router.clone().oneshot(request.unwrap()).await.unwrap();
+        let cookie = answer.headers()["set-cookie"].to_str().unwrap();
+        let cookie = cookie.split(';').next().unwrap().to_owned();
+        let bytes = axum::body::to_bytes(answer.into_body(), 1 << 20).await;
+        let body: Value = serde_json::from_slice(&bytes.unwrap()).unwrap();
+        let code = body["code"].as_str().unwrap().to_owned();
+        Page { cookie, code }
+    }
+
+    async fn look(&self, cookie: &str) -> (StatusCode, Value) {
+        let request = Request::get("/api/add").header("cookie", cookie);
+        self.call(request.body(Body::empty()).unwrap()).await
+    }
+
+    async fn say(&self, cookie: &str, body: Value) -> StatusCode {
+        let request = Request::post("/api/add/answer")
+            .header("cookie", cookie)
+            .header("x-panel", "1")
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()));
+        self.call(request.unwrap()).await.0
+    }
+}
+
+fn report(code: &str, step: &str, question: Option<u64>, link: Option<&str>) -> Value {
+    let server = json!({
+        "name": "Night City", "directory": "/srv/game", "port": 30120, "max_players": 64,
+        "link": link,
+    });
+    json!({
+        "code": code, "run": "one", "step": step, "servers": [server], "question": question,
+        "restart_at": null, "error": null,
+    })
+}
+
+#[tokio::test]
+async fn the_page_answers_the_installer() {
+    let stand = stand();
+    let page = stand.page().await;
+    let (_, unknown) = stand
+        .post("setup", "", report("AAAA-AAAA", "searching", None, None))
+        .await;
+    assert_eq!(unknown["is_known"], false);
+
+    let asks = report(&page.code, "restart", Some(1), None);
+    let browser = async {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        let (_, shown) = stand.look(&page.cookie).await;
+        assert_eq!(shown["runs"][0]["step"], "restart");
+        assert_eq!(shown["runs"][0]["question"], 1);
+        let answer = |question| json!({ "run": "one", "question": question, "answer": "now" });
+        // The code is in a command that others may see. It is not enough.
+        let stranger = stand.page().await;
+        let refused = stand.say(&stranger.cookie, answer(1)).await;
+        assert_eq!(refused, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(stand.say("", answer(1)).await, StatusCode::NOT_FOUND);
+        let early = stand.say(&page.cookie, answer(2)).await;
+        assert_eq!(early, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(stand.say(&page.cookie, answer(1)).await, StatusCode::OK);
+        stand.look(&page.cookie).await.1
+    };
+    let ((_, answered), shown) = tokio::join!(stand.post("setup", "", asks), browser);
+    assert_eq!(answered, json!({ "is_known": true, "answer": "now" }));
+    assert_eq!(shown["runs"][0]["question"], Value::Null);
+}
+
+#[tokio::test]
+async fn a_server_comes_to_the_page_with_its_link() {
+    let stand = stand();
+    let page = stand.page().await;
+    let session = stand.open().await;
+    let (_, body) = stand.post("link", &session, json!({})).await;
+    let link = body["link"].as_str().unwrap().to_owned();
+    stand
+        .post("leave", &session, json!({ "answers": [] }))
+        .await;
+    for _ in 0..2 {
+        let done = report(&page.code, "done", None, Some(&link));
+        assert_eq!(stand.post("setup", "", done).await.0, StatusCode::OK);
+    }
+    let look = Request::get(link.replace(ORIGIN, "/api/links")).body(Body::empty());
+    let used = stand.call(look.unwrap()).await;
+    assert_eq!(used.0, StatusCode::GONE, "nobody else can use the link");
+    assert_eq!(stand.look("").await.0, StatusCode::NOT_FOUND);
+    // It hung up, so the page has to give up on it soon.
+    let (_, shown) = stand.look(&page.cookie).await;
+    let id = hex::encode(stand.identity.id().0);
+    assert_eq!(shown["servers"][0]["id"], id);
+    assert!(!shown.to_string().contains(link.rsplit('/').next().unwrap()));
+}

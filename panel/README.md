@@ -3,7 +3,9 @@
 Owners manage their servers at panel.opentrack.online without running a panel themselves. This program serves the page and talks to the servers.
 
 - The server of an owner connects to the panel by itself, so no port has to be open for it. The protocol and what the panel may ask for are in [remote-panel.md](https://github.com/crustline-org/crustline-core/blob/main/docs/remote-panel.md) of the core. The settings of the server name the panel, or it does not connect.
-- `sudo crustline-setup panel` on the machine of the server prints a link that works once and makes whoever opens it its owner. Only a link creates an account.
+- `sudo crustline-setup panel` on the machine of the server prints a link that works once and makes whoever opens it its owner.
+- `/add` shows a command with a short code. The installer that it starts tells the page how it goes, and the page asks which game servers to connect and when to restart them. These servers belong to whoever has the page: the browser with its cookie, not the code. Several servers become a project with one card.
+- Only a link or this page creates an account.
 - People sign in with a passkey, which Windows Hello, a phone or a security key keeps. There are no passwords and no email addresses.
 - An owner can give others access to the bans, or to everything except the list of people.
 - Players and bans are kept on the server. The panel keeps the last overview and the first page of bans, to show something while the server is away, and decisions that the server has not heard of yet.

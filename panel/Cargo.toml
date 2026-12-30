@@ -2,6 +2,7 @@
 name = "opentrack-panel"
 description = "The panel of OpenTrack, where owners manage their servers"
 version = "0.0.0"
+license = "Apache-2.0"
 edition = "2024"
 rust-version = "1.89"
 publish = false

@@ -4,6 +4,7 @@
 //! servers connect to it ([`nodes`]), people sign in with a passkey
 //! ([`owners`]), and a link from the machine of a server makes its owner.
 
+pub mod adding;
 pub mod nodes;
 pub mod owners;
 mod page;
@@ -22,6 +23,7 @@ use webauthn_rs::prelude::{Url, Webauthn, WebauthnBuilder};
 
 pub use crustline_net::system_clock as now;
 
+use crate::adding::Installers;
 use crate::nodes::Nodes;
 use crate::owners::Ceremonies;
 use crate::store::{Role, ServerId, Store};
@@ -34,6 +36,7 @@ pub struct Panel {
     nodes: Nodes,
     webauthn: Webauthn,
     ceremonies: Ceremonies,
+    installers: Installers,
     /// The servers in the signed list of the launcher, in hexadecimal.
     approved: Mutex<HashSet<String>>,
 }
@@ -57,6 +60,7 @@ impl Panel {
             nodes: Nodes::default(),
             webauthn,
             ceremonies: Ceremonies::default(),
+            installers: Installers::default(),
             approved: Mutex::default(),
         })
     }
@@ -104,6 +108,7 @@ impl Panel {
         loop {
             tokio::time::sleep(Duration::from_secs(60)).await;
             self.nodes.tidy();
+            self.installers.tidy();
             if let Err(error) = self.store().tidy(now()) {
                 eprintln!("old sessions and links stay: {error:#}");
             }
@@ -116,6 +121,7 @@ impl Panel {
 
 pub fn router(panel: Arc<Panel>) -> Router {
     nodes::router()
+        .merge(adding::installers())
         .merge(owners::router())
         .merge(page::router())
         .with_state(panel)

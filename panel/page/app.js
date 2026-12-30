@@ -1,194 +1,21 @@
 // The page of the panel. The server decides what somebody may do; this file
 // only leaves out what would be refused anyway.
-//
-// Names of players and servers are written by others, so they enter the page
-// only as text, never as HTML.
 
-import { DEFAULT_LOCALE, LOCALES, pickLocale } from "./i18n.js";
+import { LOCALES } from "./i18n.js";
+import {
+  $, Failure, ago, ask, button, chips, copyButton, date, days, el, explain, field, gameName, head, locale, main, p, panel, register, row, saved,
+  setLocale, show, signIn, t, tell,
+} from "./kit.js";
+import { showAdd } from "./add.js";
+import { cardsWith, editor, sendCards } from "./card.js";
 
-const $ = (id) => document.getElementById(id);
-const main = $("main");
-const DAY = 24 * 60 * 60_000;
 const REFRESH = 20_000;
-const MODES = ["Roleplay", "Racing", "Survival", "Freeroam", "Heists"];
-const LANGUAGES = ["en", "ru", "uk", "de", "pl", "es", "pt", "fr", "tr", "ro", "cs"];
-const MAX = { summary: 45, mode: 24, languages: 8, pictureBytes: 96 * 1024, pictureSide: 640 };
-const GAMES = { "app.fastermp": "FasterMP", "tech.americasm": "AmericasM", "app.vimp": "VI:MP", "mp.revive": "ReVIved-MP", "mp.sawgrass": "Sawgrass" };
-
 /** Games whose servers tell nothing about their players. */
 const NEEDS_NO_RESTART = ["mp.revive"];
 
-const saved = {
-  get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
-  set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* Private windows may refuse. */ } },
-};
-
-let locale = pickLocale([saved.get("locale"), ...navigator.languages]);
 let servers = [];
 /** Ends what the present view does in the background. */
 let leave = () => {};
-
-function t(key, values = {}) {
-  const text = LOCALES[locale][key] ?? LOCALES[DEFAULT_LOCALE][key] ?? key;
-  return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
-}
-
-// Building the page
-
-/** An element with attributes, listeners (`onclick`) and children. */
-function el(name, attributes = {}, ...children) {
-  const node = document.createElement(name);
-  for (const [key, value] of Object.entries(attributes)) {
-    if (value === undefined || value === null || value === false) continue;
-    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
-    else if (key === "value") node.value = value;
-    else node.setAttribute(key, value === true ? "" : value);
-  }
-  node.append(...children.flat().filter((child) => child !== null && child !== undefined));
-  return node;
-}
-
-const p = (text, look = "") => el("p", { class: look || null }, text);
-const head = (title, text) => el("div", { class: "head" }, el("h1", {}, title), text ? p(text, "lead") : null);
-const panel = (...children) => el("section", { class: "panel" }, ...children);
-const row = (...children) => el("div", { class: "row" }, ...children);
-
-/** A button that cannot be pressed twice. A failure is told beside it. */
-function button(label, look, action) {
-  const node = el("button", { class: `button button--${look}`, type: "button" }, label);
-  node.addEventListener("click", async () => {
-    node.disabled = true;
-    try {
-      await action(node);
-    } catch (error) {
-      tell(explain(error), false);
-    } finally {
-      node.disabled = false;
-    }
-  });
-  return node;
-}
-
-function field(label, attributes, hint) {
-  const input = el("input", { class: "input", id: `f-${Math.random().toString(36).slice(2)}`, autocomplete: "off", ...attributes });
-  const box = el("div", { class: "field" }, el("label", { class: "label", for: input.id }, label), input, hint ? p(hint, "hint") : null);
-  return { box, input };
-}
-
-/** Buttons of which one, or several, are chosen. */
-function chips(label, options, isChosen, choose) {
-  const box = el("div", { class: "chips", role: "group", "aria-label": label });
-  const nodes = options.map(([value, name]) =>
-    el("button", { class: "chip", type: "button", onclick: () => { choose(value); mark(); } }, name));
-  const mark = () => nodes.forEach((node, at) => node.setAttribute("aria-pressed", String(isChosen(options[at][0]))));
-  mark();
-  box.append(...nodes);
-  return { box: el("div", {}, el("span", { class: "label" }, label), box), mark };
-}
-
-/** What has just happened, at the top of the page. */
-function tell(text, isGood = true) {
-  main.querySelector("[data-told]")?.remove();
-  const told = el("div", { class: `panel panel--${isGood ? "good" : "bad"}`, role: isGood ? "status" : "alert", "data-told": true }, text);
-  const first = main.querySelector(".head");
-  if (first) first.after(told);
-  else main.prepend(told);
-  told.scrollIntoView({ block: "nearest" });
-}
-
-function show(...nodes) {
-  main.replaceChildren(...nodes.flat().filter(Boolean));
-}
-
-function copyButton(text) {
-  return button(t("copy"), "outline", async (node) => {
-    await navigator.clipboard.writeText(text);
-    node.textContent = t("copied");
-    setTimeout(() => { node.textContent = t("copy"); }, 2000);
-  });
-}
-
-// Time and numbers
-
-const date = (time) => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(time);
-const days = (count) => new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(count);
-
-function ago(time) {
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const minutes = Math.round((time - Date.now()) / 60_000);
-  if (minutes > -60) return format.format(Math.min(0, minutes), "minute");
-  if (minutes > -24 * 60) return format.format(Math.round(minutes / 60), "hour");
-  return format.format(Math.round(minutes / (24 * 60)), "day");
-}
-
-// Talking to the server
-
-class Failure extends Error {
-  constructor(word, text) {
-    super(text ?? word);
-    this.word = word;
-    this.text = text;
-  }
-}
-
-async function ask(path, method = "GET", body) {
-  let answer;
-  try {
-    answer = await fetch(`/api${path}`, {
-      method,
-      headers: method === "GET" ? {} : { "x-panel": "1", ...(body === undefined ? {} : { "content-type": "application/json" }) },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    throw new Failure("offline");
-  }
-  const content = await answer.json().catch(() => null);
-  if (answer.ok) return content;
-  throw new Failure(content?.error ?? "internal", content?.text);
-}
-
-function explain(error) {
-  if (error.name === "NotAllowedError") return t("error_cancelled");
-  if (!(error instanceof Failure)) {
-    console.error(error);
-    return t("error_internal");
-  }
-  if (error.word === "refused" && error.text) return t("error_refused", { text: error.text });
-  const key = `error_${error.word}`;
-  return LOCALES[DEFAULT_LOCALE][key] ? t(key) : t("error_internal");
-}
-
-// Passkeys
-
-const toBytes = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (letter) => letter.charCodeAt(0));
-const toText = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-
-function credentialJson(credential, response) {
-  const texts = Object.entries(response).map(([key, value]) => [key, value ? toText(value) : null]);
-  return { id: credential.id, rawId: toText(credential.rawId), type: credential.type, response: Object.fromEntries(texts), extensions: {} };
-}
-
-function needPasskeys() {
-  if (!window.PublicKeyCredential) throw new Failure("no_passkeys");
-}
-
-async function register(code, name) {
-  needPasskeys();
-  const { id, options } = await ask("/register/begin", "POST", { code, name });
-  const publicKey = { ...options, challenge: toBytes(options.challenge), user: { ...options.user, id: toBytes(options.user.id) }, excludeCredentials: [] };
-  const credential = await navigator.credentials.create({ publicKey });
-  const { attestationObject, clientDataJSON } = credential.response;
-  return ask("/register/finish", "POST", { id, credential: credentialJson(credential, { attestationObject, clientDataJSON }) });
-}
-
-async function signIn() {
-  needPasskeys();
-  const { id, options } = await ask("/sign-in/begin", "POST");
-  const publicKey = { ...options, challenge: toBytes(options.challenge), allowCredentials: [] };
-  const credential = await navigator.credentials.get({ publicKey });
-  const { authenticatorData, clientDataJSON, signature, userHandle } = credential.response;
-  return ask("/sign-in/finish", "POST", { id, credential: credentialJson(credential, { authenticatorData, clientDataJSON, signature, userHandle }) });
-}
 
 // Without a server
 
@@ -197,12 +24,12 @@ function showSignIn() {
   show(el("div", { class: "narrow" },
     head(t("sign_in_title")),
     panel(el("h2", {}, t("known_title")), p(t("known_text")), row(button(t("sign_in"), "solid", async () => { await signIn(); await start(); }))),
-    panel(el("h2", {}, t("new_title")), p(t("new_text")), el("p", {}, t("no_server"), " ", el("a", { href: "https://opentrack.online/connect.html" }, t("connect_it")))),
+    panel(el("h2", {}, t("new_title")), p(t("new_text")), el("p", {}, t("no_server"), " ", el("a", { href: "/add" }, t("connect_it")))),
     panel(el("h2", {}, t("lost_title")), p(t("lost_text")), el("pre", { class: "code" }, command), row(copyButton(command)))));
 }
 
 function showNoServers() {
-  show(head(t("none_title"), t("none_text")), row(el("a", { class: "button button--solid", href: "https://opentrack.online/connect.html" }, t("add_server"))));
+  show(head(t("none_title"), t("none_text")), row(el("a", { class: "button button--solid", href: "/add" }, t("add_server"))));
 }
 
 /** Somebody has opened a link from the machine of a server or from its owner. */
@@ -244,8 +71,6 @@ async function showLink(code, isSignedIn) {
 }
 
 // Overview
-
-const gameName = (id) => GAMES[id] ?? id;
 
 function situation({ is_here, overview, is_reachable, is_approved, seen }, base) {
   if (!overview) return { title: t("wait_title"), text: t("wait_text"), rows: ["now", "later", "later", "later"] };
@@ -459,126 +284,23 @@ async function showBans(server, isCurrent) {
 
 // Card
 
-/** Makes any PNG or JPEG small enough for the list. */
-async function shrink(file) {
-  if (!["image/png", "image/jpeg"].includes(file.type)) throw new Failure("picture");
-  const picture = await createImageBitmap(file).catch(() => { throw new Failure("picture"); });
-  for (let side = MAX.pictureSide; side >= 160; side = Math.round(side * 0.8)) {
-    const scale = Math.min(1, side / Math.max(picture.width, picture.height));
-    const canvas = el("canvas", { width: Math.max(1, Math.round(picture.width * scale)), height: Math.max(1, Math.round(picture.height * scale)) });
-    const context = canvas.getContext("2d");
-    context.fillStyle = "#1e1e1e";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(picture, 0, 0, canvas.width, canvas.height);
-    for (const quality of [0.88, 0.75, 0.6]) {
-      const blob = await new Promise((done) => { canvas.toBlob(done, "image/jpeg", quality); });
-      if (blob && blob.size <= MAX.pictureBytes) return toBase64(await blob.arrayBuffer());
-    }
-  }
-  throw new Failure("picture");
-}
-
-function toBase64(buffer) {
-  let text = "";
-  for (const byte of new Uint8Array(buffer)) text += String.fromCharCode(byte);
-  return btoa(text);
-}
-
-const pictureUrl = (base64) => `data:image/${base64.startsWith("iVBOR") ? "png" : "jpeg"};base64,${base64}`;
-const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => [...word][0].toUpperCase()).join("");
-
-function ownName(code) {
-  try {
-    const name = new Intl.DisplayNames([code], { type: "language" }).of(code);
-    return name[0].toLocaleUpperCase(code) + name.slice(1);
-  } catch {
-    return code;
-  }
-}
-
 async function showCard(server) {
-  const [card, state] = await Promise.all([ask(`/servers/${server.id}/card`), ask(`/servers/${server.id}`)]);
-  const game = state.overview?.game ?? "";
-  // A name that the game gives itself is not in the settings.
-  const given = state.overview?.name ?? "";
-  const name = field(t("card_name"), { maxlength: 64, value: card.name || given });
-  const slots = field(t("card_slots"), { type: "number", min: 1, max: 100000, value: card.max_players });
-  const summary = field(t("card_summary"), { maxlength: MAX.summary, value: card.summary });
-  const left = p("", "hint");
-  summary.box.append(left);
-  const isOwn = card.mode && !MODES.includes(card.mode);
-  const own = field(t("card_own_mode"), { maxlength: MAX.mode, value: isOwn ? card.mode : "", placeholder: t("card_own_example") }, t("card_own_hint"));
-  let mode = isOwn ? "" : card.mode;
-  let languages = [...card.languages];
-  let picture = card.picture;
-  const modes = chips(t("card_mode"), MODES.map((value) => [value, value]), (value) => !own.input.value.trim() && value === mode, (value) => {
-    mode = value === mode && !own.input.value.trim() ? "" : value;
-    own.input.value = "";
-    preview();
-  });
-  const known = [...new Set([...LANGUAGES, ...languages])];
-  const spoken = chips(t("card_languages"), known.map((code) => [code, ownName(code)]), (code) => languages.includes(code), (code) => {
-    if (languages.includes(code)) languages = languages.filter((other) => other !== code);
-    else if (languages.length < MAX.languages) languages.push(code);
-    preview();
-  });
-  const file = field(t("card_picture"), { type: "file", accept: "image/png,image/jpeg" }, t("card_picture_hint"));
-  file.input.className = "";
-  const drop = button(t("card_no_picture"), "quiet", () => { picture = ""; file.input.value = ""; preview(); });
-  file.box.append(row(drop));
-  file.input.addEventListener("change", async () => {
-    if (!file.input.files[0]) return;
-    try {
-      picture = await shrink(file.input.files[0]);
-      preview();
-    } catch (error) {
-      file.input.value = "";
-      tell(explain(error), false);
-    }
-  });
-  const seen = el("div", { class: "card" });
-  const preview = () => {
-    const title = name.input.value.trim() || t("your_server");
-    const line = [own.input.value.trim() || mode, gameName(game), languages.map(ownName).join(", ")].filter(Boolean).join(" · ");
-    left.textContent = t("card_left", { count: MAX.summary - [...summary.input.value].length });
-    drop.hidden = !picture;
-    modes.mark();
-    seen.replaceChildren(
-      picture ? el("img", { class: "card__picture", src: pictureUrl(picture), alt: "" }) : el("div", { class: "card__picture", "aria-hidden": "true" }, initials(title)),
-      el("div", { class: "card__text" }, el("div", { class: "card__title" }, el("span", {}, title), el("span", {}, `48 / ${slots.input.value || 0}`)),
-        summary.input.value ? el("span", {}, summary.input.value) : "", el("span", { class: "small" }, line)));
-  };
-  for (const { input } of [name, slots, summary, own]) input.addEventListener("input", preview);
-  const send = button(t(card.is_public ? "card_send_again" : "card_send"), "solid", async () => {
-    const title = name.input.value.trim();
-    if (!title && !card.asks_game) {
-      name.input.focus();
-      throw new Failure("server_name");
-    }
-    await ask(`/servers/${server.id}/card`, "PUT", {
-      revision: card.revision,
-      address: card.address,
-      // Without a change, the game goes on giving the name.
-      name: !card.name && card.asks_game && title === given ? "" : title,
-      max_players: Number(slots.input.value) || 0,
-      summary: summary.input.value.trim(),
-      mode: own.input.value.trim() || mode,
-      languages,
-      picture,
-      is_public: true,
-    });
+  const { cards, look, project } = await cardsWith(server.id, servers);
+  const form = editor({ look, project, onChange: () => preview() });
+  const isPublic = cards.every((card) => card.is_public);
+  const preview = () => { shown.replaceChildren(form.preview()); };
+  const shown = el("div", { class: "stack" });
+  const send = button(t(isPublic ? "card_send_again" : "card_send"), "solid", async () => {
+    await sendCards(form.value());
     await render(true);
     tell(t("card_sent"));
   });
-  show(head(t("card"), t("card_text")),
+  show(head(t("card")),
     el("section", { class: "panel" },
-      el("div", { class: "fields" }, name.box, slots.box),
-      el("div", { class: "editor" },
-        el("div", { class: "stack" }, summary.box, modes.box, own.box, spoken.box, file.box),
-        el("div", { class: "stack" }, el("span", { class: "label" }, t("card_preview")), seen, p(t("card_example"), "small"))),
-      el("div", { class: "end stack" }, card.is_public ? null : p(t("card_warning")), row(send))),
+      el("div", { class: "editor" }, form.node, el("div", { class: "stack" }, el("span", { class: "label" }, t("card_preview")), shown)),
+      el("div", { class: "end stack" }, isPublic ? null : p(t(cards.length > 1 ? "card_warning_many" : "card_warning")), row(send))),
     p(t("card_later")));
-  preview();
+  form.setCards(cards);
 }
 
 // Settings
@@ -739,6 +461,11 @@ async function start() {
   }
   $("person").hidden = !isSignedIn;
   const code = location.pathname.slice(1);
+  if (code === "add") {
+    drawFrame();
+    leave = showAdd(isSignedIn ? servers : null, start);
+    return;
+  }
   if (!code && isSignedIn) {
     await render();
     return;
@@ -756,8 +483,7 @@ async function start() {
 $("locale").replaceChildren(...Object.entries(LOCALES).map(([code, texts]) => el("option", { value: code }, texts.language_name)));
 $("locale").value = locale;
 $("locale").addEventListener("change", (event) => {
-  locale = event.target.value;
-  saved.set("locale", locale);
+  setLocale(event.target.value);
   start();
 });
 $("server").addEventListener("change", (event) => { location.hash = `#/${event.target.value}/${place().view}`; });
