@@ -20,6 +20,20 @@ On the internet, a web server with a certificate stands before it and passes eve
 
 `panel.db` holds who may manage which server. Back it up. Links and sessions in it are hashed.
 
+### In a container
+
+`Dockerfile` makes an image that keeps the database in `/data` and listens on port 8090. The workflow `Panel image` builds it for a tag such as `panel-1`, or by hand, and puts it into the packages of this repository.
+
+```sh
+docker build -t panel -f panel/Dockerfile .   # in the root of the repository
+docker run -v panel:/data -e PANEL_BACKUP=https://storage.bunnycdn.com/ZONE/panel -e PANEL_BACKUP_KEY=... panel
+```
+
+- **One instance only.** The connections of the servers are in its memory and the database is one file. An update means a short pause, after which the servers connect again by themselves.
+- The image believes `X-Forwarded-For`, so only the proxy of the hosting may reach the port. At Bunny, that is a CDN endpoint and not an Anycast endpoint.
+- With `PANEL_BACKUP`, changes are copied within ten minutes and when the panel stops: into `latest.db`, and into `day-00.db` to `day-29.db` for the last month. The key is the password of the storage zone. Copies hold the names of owners and players, so no pull zone may be connected to this storage.
+- If the disk is new, the panel starts with `latest.db`. If the storage does not answer or the copy is damaged, it does not start at all, because an empty panel would replace the copy. To go back to an earlier day, stop the panel and put that file at `/data/panel.db`.
+
 ## Texts
 
 They are in `page/i18n.js`, with English as the base. The language comes from the browser, and the menu at the bottom overrides it.

@@ -394,15 +394,16 @@ async fn begin(
     headers: HeaderMap,
 ) -> Json<Value> {
     let nonce = hex::encode(panel.nodes.nonce());
-    Json(json!({ "nonce": nonce, "address": caller(peer.ip(), &headers) }))
+    Json(json!({ "nonce": nonce, "address": caller(peer.ip(), &headers, panel.is_behind_proxy) }))
 }
 
 /// The installer needs the public address of a machine that does not know it.
-/// A proxy on this machine says for whom it asks, and nobody else is believed.
+/// A proxy on this machine or of the hosting says for whom it asks, and nobody
+/// else is believed.
 /// Nothing is decided by this address, so a wrong one harms only who sent it.
-fn caller(peer: IpAddr, headers: &HeaderMap) -> IpAddr {
+fn caller(peer: IpAddr, headers: &HeaderMap, is_behind_proxy: bool) -> IpAddr {
     let peer = peer.to_canonical();
-    if !peer.is_loopback() {
+    if !peer.is_loopback() && !is_behind_proxy {
         return peer;
     }
     let named = headers.get_all("x-forwarded-for").iter().next_back();
@@ -475,13 +476,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_a_proxy_on_this_machine_is_believed() {
+    fn only_a_known_proxy_is_believed() {
         let mut headers = HeaderMap::new();
         let here = "127.0.0.1".parse().unwrap();
         let there = "9.9.9.9".parse().unwrap();
-        assert_eq!(caller(here, &headers), here);
+        assert_eq!(caller(here, &headers, false), here);
         headers.insert("x-forwarded-for", "1.2.3.4, 8.8.8.8".parse().unwrap());
-        assert_eq!(caller(here, &headers).to_string(), "8.8.8.8");
-        assert_eq!(caller(there, &headers), there);
+        assert_eq!(caller(here, &headers, false).to_string(), "8.8.8.8");
+        assert_eq!(caller(there, &headers, false), there);
+        assert_eq!(caller(there, &headers, true).to_string(), "8.8.8.8");
     }
 }

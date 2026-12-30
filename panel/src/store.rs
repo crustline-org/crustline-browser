@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use serde_json::Value;
@@ -151,6 +151,27 @@ impl Store {
 
     pub fn in_memory() -> Result<Self> {
         Self::new(Connection::open_in_memory()?)
+    }
+
+    /// Fails if the file is not a whole database.
+    pub fn check(path: &Path) -> Result<()> {
+        let db = Connection::open(path)?;
+        let found: String = db.query_row("PRAGMA quick_check", [], |row| row.get(0))?;
+        ensure!(found == "ok", "{found}");
+        db.query_row("SELECT count(*) FROM accounts", [], |_| Ok(()))?;
+        Ok(())
+    }
+
+    /// Writes a copy into a new file.
+    pub fn copy_to(&self, path: &Path) -> Result<()> {
+        let path = path.to_str().context("the path is not text")?;
+        self.db.execute("VACUUM INTO ?1", [path])?;
+        Ok(())
+    }
+
+    /// Grows with every change that this program made.
+    pub fn changes(&self) -> u64 {
+        self.db.total_changes()
     }
 
     fn new(db: Connection) -> Result<Self> {
