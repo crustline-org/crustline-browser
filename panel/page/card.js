@@ -2,9 +2,12 @@
 
 import { MAX, MODES, LANGUAGES, Failure, ask, button, chips, el, explain, field, gameName, p, row, t, tell } from "./kit.js";
 
-/** Makes any PNG or JPEG small enough for the list. */
+const FORMATS = ["image/png", "image/jpeg", "image/webp"];
+
+/** Makes any picture small enough for the list. */
 async function shrink(file) {
-  if (!["image/png", "image/jpeg"].includes(file.type)) throw new Failure("picture");
+  if (!FORMATS.includes(file.type)) throw new Failure("picture");
+  if (file.size > MAX.pictureFile) throw new Failure("picture_size");
   const picture = await createImageBitmap(file).catch(() => { throw new Failure("picture"); });
   for (let side = MAX.pictureSide; side >= 160; side = Math.round(side * 0.8)) {
     const scale = Math.min(1, side / Math.max(picture.width, picture.height));
@@ -28,6 +31,7 @@ function toBase64(buffer) {
 }
 
 const pictureUrl = (base64) => `data:image/${base64.startsWith("iVBOR") ? "png" : "jpeg"};base64,${base64}`;
+const image = (picture, name, look) => (picture ? el("img", { class: look, src: pictureUrl(picture), alt: "" }) : el("div", { class: look, "aria-hidden": "true" }, initials(name)));
 const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => [...word][0].toUpperCase()).join("");
 
 function ownName(code) {
@@ -84,20 +88,21 @@ export function editor({ look = EMPTY, project = null, onChange, isEarly = false
     else if (languages.length < MAX.languages) languages.push(code);
     changed();
   });
-  const file = field(t("card_picture"), { type: "file", accept: "image/png,image/jpeg" });
+  const file = field(t("card_picture"), { type: "file", accept: FORMATS.join() }, t("card_picture_hint"));
   file.input.className = "";
   const drop = button(t("card_no_picture"), "quiet", () => { picture = ""; file.input.value = ""; changed(); });
   file.box.append(row(drop));
-  file.input.addEventListener("change", async () => {
-    if (!file.input.files[0]) return;
+  const onPicture = (input, use) => input.addEventListener("change", async () => {
+    if (!input.files[0]) return;
     try {
-      picture = await shrink(file.input.files[0]);
+      use(await shrink(input.files[0]));
       changed();
     } catch (error) {
-      file.input.value = "";
+      input.value = "";
       tell(explain(error), false);
     }
   });
+  onPicture(file.input, (chosen) => { picture = chosen; });
   const list = el("div", { class: "servers" });
   const listBox = el("div", {}, el("span", { class: "label" }, t("project_servers")), list);
   const isMany = () => cards.length > 1;
@@ -106,6 +111,7 @@ export function editor({ look = EMPTY, project = null, onChange, isEarly = false
     listBox.hidden = !isMany();
     slots.box.hidden = isMany();
     name.box.querySelector("label").textContent = t(isMany() ? "project_name" : "card_name");
+    file.box.querySelector("label").textContent = t(isMany() ? "project_picture" : "card_picture");
     if (!isMany()) return;
     list.replaceChildren(...cards.map((card, at) => {
       const own = { class: "input", autocomplete: "off" };
@@ -117,12 +123,27 @@ export function editor({ look = EMPTY, project = null, onChange, isEarly = false
       remove.addEventListener("click", () => {
         dropped.push(card);
         const rest = cards.filter((other) => other !== card);
-        if (rest.length === 1) name.input.value = rest[0].name;
+        if (rest.length === 1) {
+          name.input.value = rest[0].name;
+          picture = rest[0].picture || picture;
+        }
         cards = rest;
         drawList();
         changed();
       });
-      return el("div", { class: "servers__row" }, title, count, remove);
+      const input = el("input", { class: "visually-hidden", type: "file", accept: FORMATS.join(), "aria-label": `${t("server_picture")}: ${card.name}` });
+      onPicture(input, (chosen) => { card.picture = chosen; });
+      const same = el("button", { class: "link", type: "button" }, t("server_picture_same"));
+      same.addEventListener("click", () => { card.picture = ""; input.value = ""; changed(); input.focus(); });
+      const shown = el("span", { class: "servers__shown" });
+      const told = el("span", { class: "small" });
+      card.drawPicture = () => {
+        shown.replaceChildren(image(card.picture || picture, card.name, "servers__picture"));
+        told.textContent = t(card.picture ? "server_picture_own" : "server_picture_common");
+        same.hidden = !card.picture;
+      };
+      return el("div", { class: "servers__row" }, title, count, remove,
+        el("div", { class: "servers__about" }, el("label", { class: "servers__choose" }, input, shown, el("span", { class: "link" }, t("server_picture_choose"))), told, same));
     }));
   };
 
@@ -130,22 +151,26 @@ export function editor({ look = EMPTY, project = null, onChange, isEarly = false
   const setCards = (next) => {
     const present = new Map(cards.map((card) => [card.id, card]));
     const had = cards.length;
+    const before = cards.map((card) => card.id).join();
     const gone = new Set(dropped.map((card) => card.id));
-    cards = next.filter((card) => !gone.has(card.id)).map((card) => present.get(card.id) ?? { ...card });
+    cards = next.filter((card) => !gone.has(card.id))
+      // Only a picture that differs from that of the project is one of its own.
+      .map((card) => present.get(card.id) ?? { ...card, picture: card.picture === look.picture ? "" : card.picture });
     if (cards.length === 1) {
       if (!name.input.value) name.input.value = cards[0].name;
       if (!slots.input.value) slots.input.value = cards[0].max_players;
     } else if (cards.length > 1 && (!name.input.value || (had === 1 && name.input.value === cards[0].name))) {
       name.input.value = project?.name ?? commonName(cards.map((card) => card.name));
     }
-    drawList();
+    // Drawing them again would take away what the person is typing or choosing.
+    if (cards.map((card) => card.id).join() !== before) drawList();
     changed();
   };
 
   const value = () => {
     const common = { summary: summary.input.value.trim(), mode: own.input.value.trim() || mode, languages, picture };
     const title = name.input.value.trim();
-    const single = { ...cards[0], name: title, max_players: Number(slots.input.value) || 0 };
+    const single = { ...cards[0], picture, name: title, max_players: Number(slots.input.value) || 0 };
     return { title, common, cards: isMany() ? cards : cards.length ? [single] : [], dropped };
   };
 
@@ -155,15 +180,16 @@ export function editor({ look = EMPTY, project = null, onChange, isEarly = false
     const total = shown.reduce((sum, card) => sum + (Number(card.max_players) || 0), 0);
     const line = [common.mode, shown[0] ? gameName(shown[0].game) : "", languages.map(ownName).join(", ")].filter(Boolean).join(" · ");
     return el("div", { class: "card" },
-      picture ? el("img", { class: "card__picture", src: pictureUrl(picture), alt: "" }) : el("div", { class: "card__picture", "aria-hidden": "true" }, initials(name)),
+      image(picture, name, "card__picture"),
       el("div", { class: "card__text" }, el("div", { class: "card__title" }, el("span", {}, name), total ? el("span", {}, `0 / ${total}`) : ""),
         common.summary ? el("span", {}, common.summary) : "", el("span", { class: "small" }, line)),
-      isMany() ? el("ul", { class: "card__servers" }, shown.map((card) => el("li", {}, el("span", {}, card.name), el("span", {}, `0 / ${card.max_players}`)))) : "");
+      isMany() ? el("ul", { class: "card__servers" }, shown.map((card) => el("li", {}, image(card.picture || picture, card.name, "servers__picture"), el("span", {}, card.name), el("span", {}, `0 / ${card.max_players}`)))) : "");
   };
 
   function changed() {
     left.textContent = t("card_left", { count: MAX.summary - [...summary.input.value].length });
     drop.hidden = !picture;
+    if (isMany()) for (const card of cards) card.drawPicture?.();
     modes.mark();
     onChange();
   }
@@ -179,7 +205,7 @@ export function editor({ look = EMPTY, project = null, onChange, isEarly = false
   drawList();
   left.textContent = t("card_left", { count: MAX.summary - [...summary.input.value].length });
   drop.hidden = !picture;
-  const node = el("div", { class: "stack stack--wide" }, el("div", { class: "fields" }, name.box, slots.box), listBox, summary.box, modes.box, own.box, spoken.box, file.box);
+  const node = el("div", { class: "stack stack--wide" }, el("div", { class: "fields" }, name.box, slots.box), file.box, listBox, summary.box, modes.box, own.box, spoken.box);
   return { node, setCards, value, preview, problem, focus: () => name.input.focus() };
 }
 
@@ -194,7 +220,7 @@ function commonName(names) {
 export async function sendCards({ title, common, cards, dropped }) {
   if (!title || cards.some((card) => !card.name.trim())) throw new Failure("server_name");
   const put = async (id, change) => {
-    const { is_approved, ...present } = await ask(`/servers/${id}/card`);
+    const { review, ...present } = await ask(`/servers/${id}/card`);
     await ask(`/servers/${id}/card`, "PUT", { ...present, ...change(present) });
   };
   const ids = cards.map((card) => card.id);
@@ -206,6 +232,8 @@ export async function sendCards({ title, common, cards, dropped }) {
   const others = [...new Set([...(present[at]?.project?.servers ?? []), ...ids])].filter((id) => id !== leader && !gone.includes(id));
   await Promise.all(cards.map((card) => put(card.id, (known) => ({
     ...common,
+    // A list that shows only the server needs a picture too.
+    picture: card.picture || common.picture,
     // Without a change, the game goes on giving the name.
     name: !known.name && known.asks_game && card.name.trim() === card.given ? "" : card.name.trim(),
     max_players: Number(card.max_players) || 0,

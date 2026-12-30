@@ -221,6 +221,7 @@ impl Panel {
         let runs = runs.get(&id).map(|runs| runs.iter().map(Run::show));
         json!({
             "code": page.code,
+            "is_open": self.listing().is_open,
             "is_claimed": page.account.is_some(),
             "servers": servers,
             "runs": runs.into_iter().flatten().collect::<Vec<_>>(),

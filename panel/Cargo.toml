@@ -13,6 +13,7 @@ unsafe_code = "forbid"
 [dependencies]
 anyhow = "1"
 axum = { version = "0.8.9", features = ["json"] }
+base64 = "0.23"
 clap = { version = "4", features = ["derive", "env"] }
 crustline-core = { git = "https://github.com/crustline-org/crustline-core", rev = "9c93d78d64054ce3d83acf3ac768a03db0c5b991" }
 crustline-net = { git = "https://github.com/crustline-org/crustline-core", rev = "9c93d78d64054ce3d83acf3ac768a03db0c5b991" }
