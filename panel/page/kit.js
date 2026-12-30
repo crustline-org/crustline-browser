@@ -11,7 +11,7 @@ export const main = $("main");
 export const DAY = 24 * 60 * 60_000;
 export const MODES = ["Roleplay", "Racing", "Survival", "Freeroam", "Heists"];
 export const LANGUAGES = ["en", "ru", "uk", "de", "pl", "es", "pt", "fr", "tr", "ro", "cs"];
-export const MAX = { summary: 45, mode: 24, languages: 8, pictureBytes: 96 * 1024, pictureSide: 640 };
+export const MAX = { summary: 45, mode: 24, languages: 8, pictureBytes: 96 * 1024, pictureSide: 640, pictureFile: 10 * 1024 * 1024 };
 export const GAMES = { "app.fastermp": "FasterMP", "tech.americasm": "AmericasM", "app.vimp": "VI:MP", "mp.revive": "ReVIved-MP", "mp.sawgrass": "Sawgrass" };
 
 
