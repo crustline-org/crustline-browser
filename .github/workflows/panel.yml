@@ -1,0 +1,27 @@
+name: Panel
+on:
+  push:
+    branches: [main]
+    paths: ["panel/**", ".github/workflows/panel.yml"]
+  pull_request:
+    paths: ["panel/**", ".github/workflows/panel.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: panel
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            panel/target
+          key: panel-${{ hashFiles('panel/Cargo.lock') }}
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
