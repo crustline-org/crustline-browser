@@ -69,3 +69,15 @@ fn every_picture_has_a_state_of_its_own() {
         json!({ "own": "shown", "project": "waiting" })
     );
 }
+
+/// Made by `crust-release` with a test key.
+#[test]
+fn a_list_of_the_real_program_is_understood() {
+    let list = Listing::read(include_str!("approved-open.json")).unwrap();
+    assert!(list.is_open && list.is_approved(&[0xbb; 32]) && list.is_approved(&OTHER));
+    assert!(list.is_refused(&[0xdd; 32]) && !list.is_approved(&[0xdd; 32]));
+    let picture = STANDARD.encode(b"own");
+    let card = json!({ "picture": picture, "project": { "picture": picture } });
+    let states = list.pictures(&[0xbb; 32], &card);
+    assert_eq!(states, json!({ "own": "shown", "project": "waiting" }));
+}
