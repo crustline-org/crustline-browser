@@ -150,6 +150,7 @@ img.game__badge { background: transparent; }
 .owners__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .foot { border-top: 1px solid var(--line); }
 .foot__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 28px; font-size: 14px; color: var(--muted); }
+.contact { display: inline-flex; align-items: center; gap: 8px; }
 .foot__row span:first-child { max-width: 620px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #151515; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 8px; }
 
