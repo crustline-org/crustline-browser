@@ -1,4 +1,4 @@
-// The pages for server owners: the language and the links to one question of
+// The pages beside the list: the language and the links to one question of
 // the help page.
 
 import { LOCALES, pickLocale } from "./i18n.js";

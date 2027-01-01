@@ -154,8 +154,8 @@ img.game__badge { background: transparent; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #151515; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 8px; }
 
 @media (max-width: 900px) {
-  .top__row { gap: 12px 16px; }
-  .nav { gap: 4px 16px; font-size: 14px; }
+  .top__row { gap: 12px 12px; }
+  .nav { gap: 4px 10px; font-size: 14px; }
   .toolbar__menus { margin-left: 0; }
 }
 
