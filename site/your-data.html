@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your data · OpenTrack</title>
+  <meta name="description" content="You need no account, name or email address to play. This is what each part of OpenTrack sees.">
+  <link rel="icon" type="image/png" href="favicon.png?v=dev">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=dev">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=dev">
+  <link rel="stylesheet" href="assets/owners.css?v=dev">
+  <script type="module" src="assets/owners.js?v=dev"></script>
+</head>
+<body class="guide" data-title="data_page" data-description="data_lead">
+  <!-- The texts below are the English originals. assets/owners.js replaces every
+       element that carries data-i18n with the text in the visitor's language. -->
+  <header class="top">
+    <div class="wrap top__row">
+      <a class="brand" href="./">
+        <img class="brand__mark" src="assets/logo.png?v=dev" alt="" width="32" height="32">
+        <span class="brand__name">OpenTrack</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav__link" href="./#servers" data-i18n="nav_servers">Servers</a>
+        <a class="nav__link" href="launcher.html" data-i18n="nav_launcher">Launcher</a>
+        <a class="nav__link" href="owners.html" data-i18n="nav_owners">For owners</a>
+        <a class="nav__link" href="help.html" data-i18n="nav_help">Help</a>
+      </nav>
+      <label class="visually-hidden" for="locale" data-i18n="language_switch">Interface language</label>
+      <select class="select select--quiet" id="locale"></select>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1 data-i18n="data_page">Your data</h1>
+      <p class="lead" data-i18n="data_lead">You need no account, name or email address to play. This is what each part of OpenTrack sees.</p>
+    </section>
+    <section class="pair">
+      <div class="panel">
+        <h2 data-i18n="d_launcher">The launcher</h2>
+          <ul>
+            <li data-i18n="d_launcher1">Your 24 words stay on your computer. No server receives them.</li>
+            <li data-i18n="d_launcher2">The Hubs see your IP address when the launcher asks for servers. The program of a Hub does not store it.</li>
+            <li data-i18n="d_launcher3">To show the ping, the launcher connects to a server, which then sees your IP address even if you do not join.</li>
+            <li data-i18n="d_launcher4">Updates come from GitHub and modules from the sites of the multiplayers, which see your IP address too.</li>
+          </ul>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="d_server">The server you join</h2>
+          <ul>
+            <li data-i18n="d_server1">It belongs to its owner, not to us.</li>
+            <li data-i18n="d_server2">It sees your IP address. It keeps your nickname, your first and last visit and your bans.</li>
+            <li data-i18n="d_server3">Your key is different on every server.</li>
+            <li data-i18n="d_server4">A server that checks computers receives the certificate of your TPM chip and keeps a hash of it. Servers that work together could recognise your computer by the certificate.</li>
+          </ul>
+      </div>
+    </section>
+    <section class="pair">
+      <div class="panel">
+        <h2 data-i18n="d_site">This site</h2>
+          <ul>
+            <li data-i18n="d_site1">There are no ads and no visitor counters.</li>
+            <li data-i18n="d_site2">Your browser remembers the language and the order of the list. We do not receive them.</li>
+            <li data-i18n="d_site3">The pages come from bunny.net and the fonts from Google, so both see your IP address.</li>
+          </ul>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="d_owner">Server owners</h2>
+          <ul>
+            <li data-i18n="d_owner1">Anybody can see the card and the address of a public server.</li>
+            <li data-i18n="d_owner2">The panel keeps the name you chose and the public part of your passkey. There is no password and no email address.</li>
+            <li data-i18n="d_owner3">The panel also keeps the last state of your server and its latest bans, with the nicknames. Copies lie at bunny.net.</li>
+            <li data-i18n="d_owner4">A cookie keeps you signed in for 90 days.</li>
+          </ul>
+      </div>
+    </section>
+    <section>
+      <h2 data-i18n="d_delete">How to have data deleted</h2>
+      <p data-i18n="d_delete1">Ask the owner of the server about your nickname, visits and bans. For what the panel or our Hubs keep, write to us on Fluxer.</p>
+      <div class="actions">
+        <a class="button button--outline contact" href="https://fluxer.gg/wwuT6YjS"><img src="assets/fluxer.png?v=dev" alt="" width="20" height="20"><span data-i18n="ask_open">Open Fluxer</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span data-i18n="foot_a">An independent hub on the open Crustline network. Not affiliated with the makers of the game or of the multiplayer platforms.</span>
+      <span class="foot__links"><a href="launcher.html" data-i18n="nav_launcher">Launcher</a> <a href="owners.html" data-i18n="nav_owners">For owners</a> <a href="review.html" data-i18n="review_page">How we review servers</a> <a href="help.html" data-i18n="nav_help">Help</a> <a href="your-data.html" data-i18n="data_page">Your data</a> <a class="contact" href="https://fluxer.gg/wwuT6YjS"><img src="assets/fluxer.png?v=dev" alt="" width="20" height="20">Fluxer</a></span>
+    </div>
+  </footer>
+</body>
+</html>
