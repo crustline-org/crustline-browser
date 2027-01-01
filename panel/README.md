@@ -34,6 +34,13 @@ docker run -v panel:/data -e PANEL_BACKUP=https://storage.bunnycdn.com/ZONE/pane
 - With `PANEL_BACKUP`, changes are copied within ten minutes and when the panel stops: into `latest.db`, and into `day-00.db` to `day-29.db` for the last month. The key is the password of the storage zone. Copies hold the names of owners and players, so no pull zone may be connected to this storage.
 - If the disk is new, the panel starts with `latest.db`. If the storage does not answer or the copy is damaged, it does not start at all, because an empty panel would replace the copy. To go back to an earlier day, stop the panel and put that file at `/data/panel.db`.
 
+## The servers for the site
+
+`GET /servers.json` is what opentrack.online reads, because a browser does not accept the certificates of the Hubs. Once a minute the panel asks the Hubs for the servers with a node and for those from the official lists, and keeps what the signed list allows. `opentrack-approved` from the launcher decides that, so the site shows the same servers. Only the games in `src/servers.rs` are shown: a new one in `brand.json` of the launcher has to be added there.
+
+- There are no addresses in it, only links that open the launcher.
+- If all Hubs are silent, the last answer counts for ten minutes. After that, and without a signed list, the answer is 503 and the site shows its listed projects alone.
+
 ## Texts
 
 They are in `page/i18n.js`, with English as the base. The language comes from the browser, and the menu at the bottom overrides it.
