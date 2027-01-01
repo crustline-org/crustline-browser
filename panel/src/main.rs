@@ -5,13 +5,16 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::Parser;
+use crustline_approved::Key;
 use crustline_core::record::Network;
+use crustline_net::hub::HubAddress;
+use opentrack_panel::approved::Places;
 use opentrack_panel::backup::Backups;
 use opentrack_panel::store::Store;
 use opentrack_panel::{Panel, router};
 
 /// How often the list of approved servers is read.
-const APPROVED_EVERY: Duration = Duration::from_secs(5 * 60);
+const APPROVED_EVERY: Duration = Duration::from_secs(60);
 
 /// How often changes are copied.
 const COPIED_EVERY: Duration = Duration::from_secs(10 * 60);
@@ -42,12 +45,25 @@ struct Options {
     /// The network, in hexadecimal.
     #[arg(long, default_value = "6372757374706f63")]
     network: String,
-    /// The signed list of servers that the launcher shows.
+    /// Where the signed list of servers lies that the launcher shows. Can be repeated.
     #[arg(
         long,
-        default_value = "https://raw.githubusercontent.com/crustline-org/opentrack-launcher/main/brand/approved.json"
+        default_value = "https://opentrack-server-pictures.b-cdn.net/approved.json"
     )]
-    approved: String,
+    approved: Vec<String>,
+    /// A Hub that also carries the list. Can be repeated.
+    #[arg(long = "hub", default_values = [
+        "https://208.66.108.75:8443#998ed919049bf4709824f2c0730279b2f9a0b34a528a5d1682688423bb7ad58d",
+        "https://131.196.198.241:8443#3d34f4051b0f46b7519b11cd6ae4f6b2a43c8b741a098edb1e9d0b29b078c223",
+    ])]
+    hubs: Vec<HubAddress>,
+    /// Who may sign the list, the same keys as in the launcher. Can be repeated.
+    #[arg(long = "approved-key", default_values = [
+        "025656f5b74dbc99b4d4a5a8708f48e94c98942726ed748e165f1fc47fd9d9eaca",
+        "03981317ce3684e4d0980c858fc5420d964ac44fff41abd976a905773f4fa07b47",
+        "02038c73a2cf94ec441818b43e950baccea83a060c62e1df29eef205e6bc304848",
+    ])]
+    approved_keys: Vec<Key>,
 }
 
 #[tokio::main]
@@ -69,7 +85,13 @@ async fn main() -> Result<()> {
     let panel = Panel::new(&options.address, Network(network), store)?;
     let panel = Arc::new(panel.behind_proxy(options.behind_proxy));
     tokio::spawn(panel.clone().keep_order());
-    tokio::spawn(watch_approved(panel.clone(), options.approved));
+    let places = Places::new(
+        options.approved,
+        options.hubs,
+        options.approved_keys,
+        Network(network),
+    );
+    tokio::spawn(watch_approved(panel.clone(), places));
     if let Some(backups) = backups.clone() {
         tokio::spawn(copy(panel.clone(), backups, options.database.clone()));
     }
@@ -126,16 +148,10 @@ async fn copy(panel: Arc<Panel>, backups: Arc<Backups>, database: PathBuf) {
 }
 
 /// Without the list, owners read that their server is still being looked at.
-async fn watch_approved(panel: Arc<Panel>, address: String) {
-    let read = async || {
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(20))
-            .build()?;
-        let answer = client.get(&address).send().await?.error_for_status()?;
-        panel.set_approved(&answer.text().await?)
-    };
+async fn watch_approved(panel: Arc<Panel>, places: Places) {
     loop {
-        let pause = match read().await {
+        let list = places.newest().await;
+        let pause = match list.and_then(|list| panel.set_approved(&list)) {
             Ok(()) => APPROVED_EVERY,
             Err(error) => {
                 eprintln!("the approved servers are not known: {error:#}");

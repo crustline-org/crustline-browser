@@ -15,8 +15,9 @@ anyhow = "1"
 axum = { version = "0.8.9", features = ["json"] }
 base64 = "0.23"
 clap = { version = "4", features = ["derive", "env"] }
-crustline-core = { git = "https://github.com/crustline-org/crustline-core", rev = "9c93d78d64054ce3d83acf3ac768a03db0c5b991" }
-crustline-net = { git = "https://github.com/crustline-org/crustline-core", rev = "9c93d78d64054ce3d83acf3ac768a03db0c5b991" }
+crustline-approved = { git = "https://github.com/crustline-org/crustline-core", rev = "854c459f462acfc6b075299f658dc1ebdb85efe3" }
+crustline-core = { git = "https://github.com/crustline-org/crustline-core", rev = "854c459f462acfc6b075299f658dc1ebdb85efe3" }
+crustline-net = { git = "https://github.com/crustline-org/crustline-core", rev = "854c459f462acfc6b075299f658dc1ebdb85efe3" }
 getrandom = "0.4"
 
 hex = "0.4.3"
@@ -29,6 +30,7 @@ tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal
 webauthn-rs = { version = "0.6.3", features = ["conditional-ui", "danger-allow-state-serialisation"] }
 
 [dev-dependencies]
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
 

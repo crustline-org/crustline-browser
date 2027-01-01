@@ -72,6 +72,9 @@ async function showLink(code, isSignedIn) {
 
 // Overview
 
+// 0.2.0, the first release with this panel, does not know its own number.
+const versionOf = ({ version }) => (version === "0.0.0" ? "0.2.0" : version);
+
 function situation({ is_here, overview, is_reachable, is_approved, is_open, is_refused, seen }, base) {
   if (!overview) return { title: t("wait_title"), text: t("wait_text"), rows: ["now", "later", "later", "later"] };
   const isPublic = overview.visibility === "public";
@@ -129,7 +132,7 @@ async function showHome(server, isCurrent) {
       overview ? el("div", { class: "grid" },
         figure(t("now_playing"), state.is_here && overview.players !== null ? `${overview.players} / ${overview.max_players}` : t("unknown"), t("show_players"), `${base}/players`),
         figure(t("active_bans"), overview.active_bans, t("show_bans"), `${base}/bans`),
-        canChange ? figure(t("program"), overview.version, t("updates_itself"), `${base}/settings`) : null) : null,
+        canChange ? figure(t("program"), versionOf(overview), t("updates_itself"), `${base}/settings`) : null) : null,
       rejected ? el("section", { class: "panel panel--warm" }, el("h2", {}, t("card_picture")), rejected, row(el("a", { class: "button button--outline", href: `${base}/card` }, t("review_action")))) : null,
       server.role === "owner" && !state.is_phrase_saved ? el("section", { class: "panel panel--warm" },
         el("h2", {}, t("words_title")), p(t("words_text")),
