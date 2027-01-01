@@ -11,6 +11,7 @@ use crustline_net::hub::HubAddress;
 use opentrack_panel::approved::Places;
 use opentrack_panel::backup::Backups;
 use opentrack_panel::store::Store;
+use opentrack_panel::watch::{self, Watch};
 use opentrack_panel::{Panel, router};
 
 /// How often the list of approved servers is read.
@@ -57,6 +58,9 @@ struct Options {
         "https://131.196.198.241:8443#3d34f4051b0f46b7519b11cd6ae4f6b2a43c8b741a098edb1e9d0b29b078c223",
     ])]
     hubs: Vec<HubAddress>,
+    /// A webhook of a channel that is told when a Hub stops answering.
+    #[arg(long, env = "PANEL_ALERTS", hide_env_values = true)]
+    alerts: Option<String>,
     /// Who may sign the list, the same keys as in the launcher. Can be repeated.
     #[arg(long = "approved-key", default_values = [
         "025656f5b74dbc99b4d4a5a8708f48e94c98942726ed748e165f1fc47fd9d9eaca",
@@ -85,6 +89,11 @@ async fn main() -> Result<()> {
     let panel = Panel::new(&options.address, Network(network), store)?;
     let panel = Arc::new(panel.behind_proxy(options.behind_proxy));
     tokio::spawn(panel.clone().keep_order());
+    // An empty value is how some hostings show a setting that is not set.
+    if let Some(channel) = options.alerts.filter(|channel| !channel.is_empty()) {
+        let hubs = Watch::new(options.hubs.clone(), Network(network), channel)?;
+        tokio::spawn(watch_hubs(hubs));
+    }
     let places = Places::new(
         options.approved,
         options.hubs,
@@ -159,5 +168,12 @@ async fn watch_approved(panel: Arc<Panel>, places: Places) {
             }
         };
         tokio::time::sleep(pause).await;
+    }
+}
+
+async fn watch_hubs(mut hubs: Watch) {
+    loop {
+        hubs.round().await;
+        tokio::time::sleep(watch::EVERY).await;
     }
 }
