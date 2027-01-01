@@ -10,8 +10,7 @@ const SERVER: [u8; 32] = [1; 32];
 const OTHER: [u8; 32] = [2; 32];
 
 fn listing(signed: &Value) -> Listing {
-    let file = json!({ "signed": signed.to_string(), "signature": "" });
-    Listing::read(&file.to_string()).unwrap()
+    serde_json::from_value(signed.clone()).unwrap()
 }
 
 fn hash(picture: &[u8]) -> String {
@@ -73,7 +72,8 @@ fn every_picture_has_a_state_of_its_own() {
 /// Made by `crust-release` with a test key.
 #[test]
 fn a_list_of_the_real_program_is_understood() {
-    let list = Listing::read(include_str!("approved-open.json")).unwrap();
+    let file: Value = serde_json::from_str(include_str!("approved-open.json")).unwrap();
+    let list: Listing = serde_json::from_str(file["signed"].as_str().unwrap()).unwrap();
     assert!(list.is_open && list.is_approved(&[0xbb; 32]) && list.is_approved(&OTHER));
     assert!(list.is_refused(&[0xdd; 32]) && !list.is_approved(&[0xdd; 32]));
     let picture = STANDARD.encode(b"own");
