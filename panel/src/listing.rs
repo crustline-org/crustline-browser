@@ -1,12 +1,10 @@
 //! What the signed list of the launcher says about servers.
 //!
-//! The panel only tells owners about it, so the signature is left to the
-//! launcher. In an *open* list every server is shown at once and only pictures
+//! In an *open* list every server is shown at once and only pictures
 //! wait for a check. In one without that word, a server waits too.
 
 use std::collections::{HashMap, HashSet};
 
-use anyhow::Result;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde::Deserialize;
@@ -18,6 +16,7 @@ use crate::store::ServerId;
 #[derive(Default, Deserialize)]
 #[serde(default)]
 struct Signed {
+    version: u64,
     open: bool,
     /// The servers that nobody sees.
     refused: HashSet<String>,
@@ -49,33 +48,33 @@ struct Project {
     picture: Option<String>,
 }
 
-#[derive(Default)]
+#[derive(Default, Deserialize)]
+#[serde(from = "Signed")]
 pub struct Listing {
+    /// Grows with every list that is signed.
+    pub version: u64,
     pub is_open: bool,
     refused: HashSet<String>,
     rejected: HashSet<String>,
     servers: HashMap<String, Vec<Card>>,
 }
 
-impl Listing {
-    pub fn read(file: &str) -> Result<Self> {
-        #[derive(Deserialize)]
-        struct File {
-            signed: String,
-        }
-        let File { signed } = serde_json::from_str(file)?;
-        let signed: Signed = serde_json::from_str(&signed)?;
+impl From<Signed> for Listing {
+    fn from(signed: Signed) -> Self {
         let servers = signed.servers.into_iter();
-        Ok(Self {
+        Self {
+            version: signed.version,
             is_open: signed.open,
             refused: signed.refused,
             rejected: signed.rejected,
             servers: servers
                 .map(|entry| (entry.id, entry.cards.unwrap_or_default()))
                 .collect(),
-        })
+        }
     }
+}
 
+impl Listing {
     pub fn is_refused(&self, server: &ServerId) -> bool {
         self.refused.contains(&hex::encode(server))
     }

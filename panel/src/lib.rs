@@ -5,6 +5,7 @@
 //! ([`owners`]), and a link from the machine of a server makes its owner.
 
 pub mod adding;
+pub mod approved;
 pub mod backup;
 pub mod listing;
 pub mod nodes;
@@ -18,6 +19,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use axum::Router;
+use crustline_approved::Approved;
 use crustline_core::record::Network;
 use webauthn_rs::prelude::{Url, Webauthn, WebauthnBuilder};
 
@@ -94,9 +96,13 @@ impl Panel {
         self.listing.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Takes the list that the launcher shows.
-    pub fn set_approved(&self, list: &str) -> Result<()> {
-        *self.listing() = Listing::read(list)?;
+    /// Takes the list that the launcher shows, unless a newer one is known.
+    pub fn set_approved(&self, list: &Approved) -> Result<()> {
+        let list: Listing = list.content()?;
+        let mut known = self.listing();
+        if list.version >= known.version {
+            *known = list;
+        }
         Ok(())
     }
 
