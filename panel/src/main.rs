@@ -10,12 +10,16 @@ use crustline_core::record::Network;
 use crustline_net::hub::HubAddress;
 use opentrack_panel::approved::Places;
 use opentrack_panel::backup::Backups;
+use opentrack_panel::servers::{self, Hubs};
 use opentrack_panel::store::Store;
 use opentrack_panel::watch::{self, Watch};
 use opentrack_panel::{Panel, router};
 
 /// How often the list of approved servers is read.
 const APPROVED_EVERY: Duration = Duration::from_secs(60);
+
+/// How soon the servers are asked for again while there are none for the site.
+const SOON: Duration = Duration::from_secs(10);
 
 /// How often changes are copied.
 const COPIED_EVERY: Duration = Duration::from_secs(10 * 60);
@@ -67,7 +71,7 @@ struct Options {
         "03981317ce3684e4d0980c858fc5420d964ac44fff41abd976a905773f4fa07b47",
         "02038c73a2cf94ec441818b43e950baccea83a060c62e1df29eef205e6bc304848",
     ])]
-    approved_keys: Vec<Key>,
+    approved_keys: Vec<String>,
 }
 
 #[tokio::main]
@@ -94,13 +98,18 @@ async fn main() -> Result<()> {
         let hubs = Watch::new(options.hubs.clone(), Network(network), channel)?;
         tokio::spawn(watch_hubs(hubs));
     }
+    let keys = options.approved_keys.iter().map(|key| key.parse());
+    let keys = keys.collect::<Result<Vec<Key>>>().context("the keys")?;
     let places = Places::new(
         options.approved,
-        options.hubs,
-        options.approved_keys,
+        options.hubs.clone(),
+        keys,
         Network(network),
     );
     tokio::spawn(watch_approved(panel.clone(), places));
+    let keys = options.approved_keys.iter().map(|key| key.parse());
+    let hubs = Hubs::new(options.hubs, Network(network), keys.collect::<Result<_>>()?);
+    tokio::spawn(watch_servers(panel.clone(), hubs));
     if let Some(backups) = backups.clone() {
         tokio::spawn(copy(panel.clone(), backups, options.database.clone()));
     }
@@ -175,5 +184,15 @@ async fn watch_hubs(mut hubs: Watch) {
     loop {
         hubs.round().await;
         tokio::time::sleep(watch::EVERY).await;
+    }
+}
+
+/// For the site.
+async fn watch_servers(panel: Arc<Panel>, mut hubs: Hubs) {
+    loop {
+        let is_known = hubs.round(&panel).await;
+        // At the start, the signed list may come a little later.
+        let pause = if is_known { servers::EVERY } else { SOON };
+        tokio::time::sleep(pause).await;
     }
 }

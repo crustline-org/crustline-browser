@@ -12,6 +12,7 @@ pub mod nodes;
 pub mod owners;
 mod page;
 pub mod secret;
+pub mod servers;
 pub mod store;
 pub mod watch;
 
@@ -20,6 +21,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use axum::Router;
+use axum::body::Bytes;
 use crustline_approved::Approved;
 use crustline_core::record::Network;
 use webauthn_rs::prelude::{Url, Webauthn, WebauthnBuilder};
@@ -44,6 +46,10 @@ pub struct Panel {
     ceremonies: Ceremonies,
     installers: Installers,
     listing: Mutex<Listing>,
+    /// The list behind `listing`, as it was signed.
+    approved: Mutex<Option<Approved>>,
+    /// What the site shows. Nothing while the Hubs are silent.
+    servers: Mutex<Option<Bytes>>,
 }
 
 impl Panel {
@@ -68,6 +74,8 @@ impl Panel {
             ceremonies: Ceremonies::default(),
             installers: Installers::default(),
             listing: Mutex::default(),
+            approved: Mutex::default(),
+            servers: Mutex::default(),
         })
     }
 
@@ -97,12 +105,21 @@ impl Panel {
         self.listing.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    fn approved(&self) -> MutexGuard<'_, Option<Approved>> {
+        self.approved.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn page_of_servers(&self) -> MutexGuard<'_, Option<Bytes>> {
+        self.servers.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// Takes the list that the launcher shows, unless a newer one is known.
     pub fn set_approved(&self, list: &Approved) -> Result<()> {
-        let list: Listing = list.content()?;
+        let listing: Listing = list.content()?;
         let mut known = self.listing();
-        if list.version >= known.version {
-            *known = list;
+        if listing.version >= known.version {
+            *known = listing;
+            *self.approved() = Some(list.clone());
         }
         Ok(())
     }
@@ -127,6 +144,7 @@ pub fn router(panel: Arc<Panel>) -> Router {
     nodes::router()
         .merge(adding::installers())
         .merge(owners::router())
+        .merge(servers::router())
         .merge(page::router())
         .with_state(panel)
 }
