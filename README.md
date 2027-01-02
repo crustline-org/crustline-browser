@@ -35,6 +35,8 @@ The "Add your server" button in the header and the button in the owners section 
 
 `site/launcher.html` leads players to the latest release of the [launcher](https://github.com/crustline-org/opentrack-launcher) and says what they need for it. The button always opens the newest release, so a new version needs no change here.
 
+`site/your-data.html` tells visitors, players and owners what OpenTrack sees and keeps. When a program starts to store or send something else, change this page with it.
+
 ## Panel for owners
 
 [`panel/`](panel/README.md) is the program behind panel.opentrack.online.
