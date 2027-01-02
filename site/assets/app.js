@@ -48,6 +48,8 @@ const state = {
   platform: "all",
   mode: "all",
   language: "all",
+  // "all", "some" or "none".
+  players: "all",
   // By players unless the visitor chose another order.
   sort: ["recommended", "players", "name"].includes(saved.get("sort")) ? saved.get("sort") : "players",
   query: "",
@@ -136,6 +138,8 @@ function filtered(skip = []) {
     if (!skip.includes("platform") && state.platform !== "all" && server.platform !== state.platform) return false;
     if (!skip.includes("mode") && state.mode !== "all" && !server.modes.includes(state.mode)) return false;
     if (!skip.includes("language") && state.language !== "all" && !server.languages.includes(state.language)) return false;
+    // A project without a number is neither empty nor in use, as far as anybody knows.
+    if (state.players !== "all" && !(hasNumber(server) && server.players > 0 === (state.players === "some"))) return false;
     if (query) {
       const languages = server.languages.flatMap((code) => [code, languageName(code)]);
       const text = [server.name, server.description, ...(server.tags ?? []), ...languages, server.platform, ...server.modes, gameName(server.game)].join(" ").toLowerCase();
@@ -166,13 +170,11 @@ function renderTabs() {
   }
 }
 
-function renderChips(boxId, key, allLabel) {
+function renderChips(boxId, key, options) {
   const box = $(boxId);
   box.querySelectorAll(".chip").forEach((chip) => chip.remove());
-  const values = [...new Set(filtered(["platform", "mode"]).flatMap((server) => (key === "mode" ? server.modes : [server.platform])))].sort();
-  if (!values.includes(state[key])) state[key] = "all";
-  for (const value of ["all", ...values]) {
-    const chip = el("button", "chip", value === "all" ? allLabel : value);
+  for (const [value, label] of options) {
+    const chip = el("button", "chip", label);
     chip.type = "button";
     chip.setAttribute("aria-pressed", String(state[key] === value));
     chip.addEventListener("click", () => {
@@ -181,6 +183,13 @@ function renderChips(boxId, key, allLabel) {
     });
     box.append(chip);
   }
+}
+
+/** Chips for the platforms or modes that the servers have. */
+function renderValues(boxId, key, allLabel) {
+  const values = [...new Set(filtered(["platform", "mode"]).flatMap((server) => (key === "mode" ? server.modes : [server.platform])))].sort();
+  if (!values.includes(state[key])) state[key] = "all";
+  renderChips(boxId, key, [["all", allLabel], ...values.map((value) => [value, value])]);
 }
 
 function renderLanguages() {
@@ -322,6 +331,7 @@ function row(server) {
 
   const mode = el("td", "cell-mode");
   const modeBox = el("div", "pills");
+  if (server.is_locked) modeBox.append(el("span", "pill pill--quiet", t("locked")));
   for (const value of server.modes) modeBox.append(el("span", "pill", value));
   for (const tag of server.tags ?? []) modeBox.append(el("span", "pill pill--quiet", tag));
   mode.append(modeBox.childElementCount ? modeBox : dash());
@@ -459,8 +469,9 @@ function renderStatus() {
 
 function render() {
   renderTabs();
-  renderChips("platform-filter", "platform", t("all"));
-  renderChips("mode-filter", "mode", t("any"));
+  renderChips("players-filter", "players", [["all", t("players_all")], ["some", t("players_some")], ["none", t("players_none")]]);
+  renderValues("platform-filter", "platform", t("all"));
+  renderValues("mode-filter", "mode", t("any"));
   renderLanguages();
   renderRows();
 }
@@ -551,7 +562,7 @@ $("search-form").addEventListener("submit", (event) => {
   $("servers").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 $("reset").addEventListener("click", () => {
-  Object.assign(state, { game: "all", platform: "all", mode: "all", language: "all", query: "" });
+  Object.assign(state, { game: "all", platform: "all", mode: "all", language: "all", players: "all", query: "" });
   $("search").value = "";
   render();
 });
