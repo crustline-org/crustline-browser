@@ -8,7 +8,7 @@
 //! There are no addresses in it. Players join through the launcher.
 
 use std::cmp::Reverse;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -29,6 +29,7 @@ use crustline_core::record::Network;
 use crustline_net::hub::{HubAddress, HubConnector};
 use opentrack_approved::{Key, List, Word, outside};
 use serde::Serialize;
+use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use tokio::time::timeout_at;
 
@@ -40,6 +41,8 @@ const PATIENCE: Duration = Duration::from_secs(10);
 /// For how long an old answer stands in for a Hub that is silent.
 const KEPT: Duration = Duration::from_secs(10 * 60);
 const MAX_TEXT: usize = 100;
+/// How many pictures one Hub is asked for at the same time.
+const AT_ONCE: usize = 8;
 
 /// What servers announce as their game, and the name of its multiplayer. The same
 /// games as in `brand.json` of the launcher, which shows no others.
@@ -71,6 +74,8 @@ pub struct Server {
     pub connect_url: String,
     /// It runs no node.
     pub is_outside: bool,
+    /// It asks for a password.
+    pub is_locked: bool,
 }
 
 impl Server {
@@ -91,6 +96,7 @@ impl Server {
             image: None,
             picture: None,
             is_outside: false,
+            is_locked: false,
         })
     }
 
@@ -120,6 +126,12 @@ impl Server {
             ..Self::new(id, &said.game, &name, said.players, said.max_players)?
         })
     }
+}
+
+fn picture_hash(text: &str) -> Option<PictureHash> {
+    let mut hash = [0; 32];
+    hex::decode_to_slice(text, &mut hash).ok()?;
+    Some(PictureHash(hash))
 }
 
 /// Without what could reorder a line or hide something in it.
@@ -162,6 +174,9 @@ pub fn shown(
             let shown = Server::new(server.id(), &server.game, &server.name, players, places)?;
             Some(Server {
                 is_outside: true,
+                is_locked: server.locked,
+                // From the official list. The owner can refuse the whole server.
+                picture: server.picture.as_deref().and_then(picture_hash),
                 ..shown
             })
         });
@@ -241,13 +256,20 @@ impl Hubs {
     pub async fn fetch_pictures(&self, panel: &Panel, wanted: Vec<PictureHash>) {
         panel.pictures().retain(|hash, _| wanted.contains(hash));
         let mut tasks = JoinSet::new();
-        for hash in wanted {
-            if panel.pictures().contains_key(&hash) {
-                continue;
-            }
-            for hub in &self.addresses {
-                let hub = HubConnector::new(hub.clone(), self.network);
-                tasks.spawn(async move { hub.picture(hash, Size::List).await.ok()? });
+        let missing: HashSet<_> = {
+            let known = panel.pictures();
+            let missing = wanted.into_iter().filter(|hash| !known.contains_key(hash));
+            missing.collect()
+        };
+        for hub in &self.addresses {
+            let hub = Arc::new(HubConnector::new(hub.clone(), self.network));
+            let places = Arc::new(Semaphore::new(AT_ONCE));
+            for hash in missing.iter().copied() {
+                let (hub, places) = (hub.clone(), places.clone());
+                tasks.spawn(async move {
+                    let _place = places.acquire().await.ok()?;
+                    hub.picture(hash, Size::List).await.ok()?
+                });
             }
         }
         let deadline = tokio::time::Instant::now() + PATIENCE;
@@ -283,7 +305,7 @@ impl Hubs {
         let hub = Arc::new(HubConnector::new(hub.clone(), self.network));
         Arc::new(move || {
             let hub = hub.clone();
-            Box::pin(async move { hub.get("outside", &[]).await.ok()? })
+            Box::pin(async move { hub.get(outside::PATH, outside::QUESTION).await.ok()? })
         })
     }
 }
@@ -308,14 +330,13 @@ pub fn router() -> Router<Arc<Panel>> {
         .route("/servers/pictures/{hash}", get(picture))
 }
 
-/// Pictures that the owner of OpenTrack has approved, by their SHA-256.
+/// Pictures by their SHA-256: those that the owner of OpenTrack has approved, and those
+/// of the official lists.
 pub type Pictures = HashMap<PictureHash, Picture>;
 
 async fn picture(State(panel): State<Arc<Panel>>, Path(name): Path<String>) -> Response {
-    let mut hash = [0; 32];
-    let is_hash = hex::decode_to_slice(&name, &mut hash).is_ok();
-    let found = is_hash.then(|| panel.pictures().get(&PictureHash(hash)).cloned());
-    let Some(picture) = found.flatten() else {
+    let found = picture_hash(&name).and_then(|hash| panel.pictures().get(&hash).cloned());
+    let Some(picture) = found else {
         return (StatusCode::NOT_FOUND, [(header::CACHE_CONTROL, "no-store")]).into_response();
     };
     let headers = [
