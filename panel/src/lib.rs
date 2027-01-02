@@ -31,6 +31,7 @@ use crate::adding::Installers;
 use crate::listing::Listing;
 use crate::nodes::Nodes;
 use crate::owners::Ceremonies;
+use crate::servers::Pictures;
 use crate::store::{Role, ServerId, Store};
 
 pub struct Panel {
@@ -49,6 +50,8 @@ pub struct Panel {
     approved: Mutex<Option<Approved>>,
     /// What the site shows. Nothing while the Hubs are silent.
     servers: Mutex<Option<Bytes>>,
+    /// Those of the servers that the site shows.
+    pictures: Mutex<Pictures>,
 }
 
 impl Panel {
@@ -75,6 +78,7 @@ impl Panel {
             listing: Mutex::default(),
             approved: Mutex::default(),
             servers: Mutex::default(),
+            pictures: Mutex::default(),
         })
     }
 
@@ -110,6 +114,10 @@ impl Panel {
 
     fn page_of_servers(&self) -> MutexGuard<'_, Option<Bytes>> {
         self.servers.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn pictures(&self) -> MutexGuard<'_, Pictures> {
+        self.pictures.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Takes the list that the launcher shows, unless a newer one is known.

@@ -2,10 +2,12 @@
 
 use std::sync::Arc;
 
+use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
+use axum::routing::get;
 use crustline_core::announcement::{About, Announcement, Endpoint, Kind, Purpose, Transport};
-use crustline_core::picture::PictureHash;
+use crustline_core::picture::{Picture, PictureHash, Size};
 use crustline_core::record::Network;
 use opentrack_approved::{Card, Hash, List, Server, outside};
 use opentrack_panel::servers::{Hubs, shown};
@@ -132,4 +134,48 @@ async fn without_a_signed_list_nothing_is_shown() {
     let answer = router(panel).oneshot(request).await.unwrap();
     assert_eq!(answer.status(), StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(answer.headers()["access-control-allow-origin"], "*");
+}
+
+#[tokio::test]
+async fn the_site_gets_approved_pictures_from_a_hub() {
+    let mut file = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+    file.extend([0, 0, 0, 52, 0, 0, 0, 52, 8, 2, 0, 0, 0]);
+    let hash = Picture::new(file.clone(), Size::List).unwrap().hash();
+    let missing = PictureHash([7; 32]);
+
+    // It gives this file under any name.
+    let served = file.clone();
+    let hub = Router::new().route(
+        "/crustline/v1/pictures/{hash}",
+        get(move || async move { served.clone() }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, hub).await });
+
+    let store = Store::open(":memory:".as_ref()).unwrap();
+    let panel = Panel::new("http://localhost:8090", Network([1; 8]), store).unwrap();
+    let panel = Arc::new(panel);
+    let hubs = Hubs::new(vec![address.parse().unwrap()], Network([1; 8]), Vec::new());
+    let ask = async |hash: PictureHash| {
+        let path = format!("/servers/pictures/{}", hex::encode(hash.0));
+        let request = Request::get(path).body(Body::empty()).unwrap();
+        router(panel.clone()).oneshot(request).await.unwrap()
+    };
+    assert_eq!(ask(hash).await.status(), StatusCode::NOT_FOUND);
+
+    hubs.fetch_pictures(&panel, vec![hash, missing]).await;
+    let answer = ask(hash).await;
+    assert_eq!(answer.status(), StatusCode::OK);
+    assert_eq!(answer.headers()["content-type"], "image/png");
+    let body = axum::body::to_bytes(answer.into_body(), 1000)
+        .await
+        .unwrap();
+    assert_eq!(body, file);
+    // The Hub had something else under this name.
+    assert_eq!(ask(missing).await.status(), StatusCode::NOT_FOUND);
+
+    // The owner has withdrawn it.
+    hubs.fetch_pictures(&panel, Vec::new()).await;
+    assert_eq!(ask(hash).await.status(), StatusCode::NOT_FOUND);
 }
