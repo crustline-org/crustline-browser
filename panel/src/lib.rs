@@ -14,6 +14,7 @@ mod page;
 pub mod secret;
 pub mod servers;
 pub mod store;
+pub mod watch;
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
