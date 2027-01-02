@@ -211,7 +211,7 @@ img.game__badge { background: transparent; }
   .servers tbody .cell-game { grid-column: 1; grid-row: 2; }
   .servers tbody .cell-language { grid-column: 2; grid-row: 2; justify-self: end; }
   .servers tbody .cell-mode { grid-column: 1; grid-row: 3; }
-  .servers tbody .cell-connect { grid-column: 2; grid-row: 3; }
+  .servers tbody .cell-connect { grid-column: 2; grid-row: 3; justify-self: end; }
   .servers tbody .cell-uptime { display: none; }
   .language__name { display: none; }
   .languages { gap: 5px; justify-content: flex-end; }
