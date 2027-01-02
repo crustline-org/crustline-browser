@@ -8,13 +8,14 @@
 //! There are no addresses in it. Players join through the launcher.
 
 use std::cmp::Reverse;
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -23,10 +24,13 @@ use crustline_client::catalog::merge;
 use crustline_client::gather::{Outcome, Question, gather};
 use crustline_client::hub::HubClient;
 use crustline_core::announcement::{Announcement, Purpose};
+use crustline_core::picture::{Picture, PictureHash, Size};
 use crustline_core::record::Network;
 use crustline_net::hub::{HubAddress, HubConnector};
 use opentrack_approved::{Key, List, Word, outside};
 use serde::Serialize;
+use tokio::task::JoinSet;
+use tokio::time::timeout_at;
 
 use crate::{Panel, now};
 
@@ -60,6 +64,9 @@ pub struct Server {
     pub players: u64,
     pub max_players: u64,
     pub image: Option<String>,
+    /// The file of `image`.
+    #[serde(skip)]
+    pub picture: Option<PictureHash>,
     /// Opens the launcher.
     pub connect_url: String,
     /// It runs no node.
@@ -82,6 +89,7 @@ impl Server {
             players,
             max_players,
             image: None,
+            picture: None,
             is_outside: false,
         })
     }
@@ -108,6 +116,7 @@ impl Server {
                 .collect(),
             languages: said.about.languages.clone(),
             image,
+            picture: card.picture.map(|hash| PictureHash(hash.0)),
             ..Self::new(id, &said.game, &name, said.players, said.max_players)?
         })
     }
@@ -206,13 +215,47 @@ impl Hubs {
         let list = panel.approved_file();
         let list = list.and_then(|file| List::read(&file, &self.keys, self.network.0).ok());
         // Without the list, nobody knows what may be shown.
-        let page = list.zip(self.connected.get()).map(|(list, connected)| {
-            let servers = shown(&list, connected, self.others.get().unwrap_or_default());
-            serde_json::json!({ "updated_at": now(), "servers": servers }).to_string()
+        let servers = list.zip(self.connected.get()).map(|(list, connected)| {
+            shown(&list, connected, self.others.get().unwrap_or_default())
         });
+        let page = match servers {
+            Some(mut servers) => {
+                let wanted = servers.iter().filter_map(|server| server.picture);
+                self.fetch_pictures(panel, wanted.collect()).await;
+                for server in &mut servers {
+                    if let Some(address) = server.picture.and_then(|it| panel.picture_url(it)) {
+                        server.image = Some(address);
+                    }
+                }
+                Some(serde_json::json!({ "updated_at": now(), "servers": servers }).to_string())
+            }
+            None => None,
+        };
         let is_known = page.is_some();
         *panel.page_of_servers() = page.map(Bytes::from);
         is_known
+    }
+
+    /// Lets the panel have exactly these pictures, as far as a Hub has them. What is
+    /// missing is asked for again in the next round.
+    pub async fn fetch_pictures(&self, panel: &Panel, wanted: Vec<PictureHash>) {
+        panel.pictures().retain(|hash, _| wanted.contains(hash));
+        let mut tasks = JoinSet::new();
+        for hash in wanted {
+            if panel.pictures().contains_key(&hash) {
+                continue;
+            }
+            for hub in &self.addresses {
+                let hub = HubConnector::new(hub.clone(), self.network);
+                tasks.spawn(async move { hub.picture(hash, Size::List).await.ok()? });
+            }
+        }
+        let deadline = tokio::time::Instant::now() + PATIENCE;
+        while let Ok(Some(answer)) = timeout_at(deadline, tasks.join_next()).await {
+            if let Ok(Some(picture)) = answer {
+                panel.pictures().insert(picture.hash(), picture);
+            }
+        }
     }
 
     async fn ask_connected(&self) -> Result<Vec<([u8; 32], Announcement)>> {
@@ -251,10 +294,38 @@ impl Panel {
         let approved = self.approved();
         approved.as_ref().map(|list: &Approved| list.file().into())
     }
+
+    /// Where the panel has the picture, if it does.
+    fn picture_url(&self, hash: PictureHash) -> Option<String> {
+        let is_here = self.pictures().contains_key(&hash);
+        is_here.then(|| format!("{}/servers/pictures/{}", self.origin, hex::encode(hash.0)))
+    }
 }
 
 pub fn router() -> Router<Arc<Panel>> {
-    Router::new().route("/servers.json", get(page))
+    Router::new()
+        .route("/servers.json", get(page))
+        .route("/servers/pictures/{hash}", get(picture))
+}
+
+/// Pictures that the owner of OpenTrack has approved, by their SHA-256.
+pub type Pictures = HashMap<PictureHash, Picture>;
+
+async fn picture(State(panel): State<Arc<Panel>>, Path(name): Path<String>) -> Response {
+    let mut hash = [0; 32];
+    let is_hash = hex::decode_to_slice(&name, &mut hash).is_ok();
+    let found = is_hash.then(|| panel.pictures().get(&PictureHash(hash)).cloned());
+    let Some(picture) = found.flatten() else {
+        return (StatusCode::NOT_FOUND, [(header::CACHE_CONTROL, "no-store")]).into_response();
+    };
+    let headers = [
+        (header::CONTENT_TYPE, picture.format().media_type()),
+        // Another picture has another name.
+        (header::CACHE_CONTROL, "public, max-age=86400, immutable"),
+        (header::ACCESS_CONTROL_ALLOW_ORIGIN, "*"),
+        (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+    ];
+    (headers, picture.into_bytes()).into_response()
 }
 
 /// Public, so any site may read it.
