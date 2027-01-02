@@ -23,7 +23,7 @@ ExecStart=/opt/opentrack/collector --config /opt/opentrack/collector.toml
 Restart=on-failure
 RestartSec=10
 
-# The collector reads Hubs and writes two files. It needs nothing else.
+# The collector reads Hubs and writes a few files. It needs nothing else.
 MemoryMax=128M
 CPUQuota=25%
 NoNewPrivileges=true

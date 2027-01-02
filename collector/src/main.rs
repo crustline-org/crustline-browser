@@ -5,6 +5,7 @@
 //! server, comes from the configuration of this site.
 
 mod config;
+mod history;
 mod output;
 mod state;
 
@@ -42,12 +43,19 @@ async fn main() -> Result<()> {
     let mut state = State::read(&config.state)?;
     loop {
         match collect(&config).await {
-            Ok(catalog) => {
+            Ok((catalog, is_complete)) => {
                 let now = system_clock();
                 let servers = output::servers(&config, &catalog);
                 state.observe(&servers, now, config.grace());
                 let page = output::page(servers, &state, now);
                 output::write(&config.output, &page)?;
+                // An incomplete list would look like players who left.
+                if is_complete {
+                    state
+                        .charts
+                        .observe(&history::counts(&config, &catalog), now);
+                    state.charts.write(&config, now)?;
+                }
                 state.write(&config.state)?;
                 eprintln!("{} servers online", page.servers.len());
             }
@@ -65,8 +73,9 @@ async fn main() -> Result<()> {
     }
 }
 
-/// Asks all Hubs at once. One that fails does not affect the others.
-async fn collect(config: &Config) -> Result<Catalog> {
+/// Asks all Hubs at once. One that fails does not affect the others. Also
+/// returns whether any of them gave its whole list.
+async fn collect(config: &Config) -> Result<(Catalog, bool)> {
     let clients = config
         .hubs
         .iter()
@@ -74,14 +83,15 @@ async fn collect(config: &Config) -> Result<Catalog> {
         .collect();
     let mut answers = Vec::new();
     let mut readable = false;
+    let mut is_complete = false;
     let gathered = gather(clients, &Question::Servers(None), PATIENCE).await;
     for (address, answer) in config.hubs.iter().zip(gathered) {
         match answer.outcome {
-            Outcome::Complete => readable = true,
+            Outcome::Complete => is_complete = true,
             Outcome::Failed(error) => eprintln!("{address}: {error:#}"),
             Outcome::Unfinished => eprintln!("{address}: too slow, some servers may be missing"),
         }
-        readable |= !answer.entries.is_empty();
+        readable |= is_complete || !answer.entries.is_empty();
         answers.push(answer.entries);
     }
     anyhow::ensure!(readable, "no Hub could be read");
@@ -89,5 +99,5 @@ async fn collect(config: &Config) -> Result<Catalog> {
     for (hub, code) in &catalog.refused {
         eprintln!("{}: refused an announcement: {code}", config.hubs[*hub]);
     }
-    Ok(catalog)
+    Ok((catalog, is_complete))
 }

@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use crustline_client::catalog::Catalog;
+use crustline_client::catalog::{Catalog, Server as Verified};
 use crustline_core::announcement::{Endpoint, Purpose};
 use serde::Serialize;
 
@@ -35,6 +35,12 @@ pub struct Server {
     pub connect_url: Option<String>,
 }
 
+/// Whether the configuration of this site lets the server be seen.
+pub fn is_shown(config: &Config, server: &Verified) -> bool {
+    let extra = config.servers.get(&hex::encode(server.id.0));
+    config.games.contains_key(&server.announcement.game) && !extra.is_some_and(|extra| extra.hidden)
+}
+
 /// The servers of the catalog that this site shows, with the most players
 /// first. The uptime is filled in by [`page`].
 pub fn servers(config: &Config, catalog: &Catalog) -> Vec<Server> {
@@ -43,11 +49,11 @@ pub fn servers(config: &Config, catalog: &Catalog) -> Vec<Server> {
         let Some(game) = config.games.get(&server.announcement.game) else {
             continue;
         };
-        let id = hex::encode(server.id.0);
-        let extra = config.servers.get(&id);
-        if extra.is_some_and(|extra| extra.hidden) {
+        if !is_shown(config, server) {
             continue;
         }
+        let id = hex::encode(server.id.0);
+        let extra = config.servers.get(&id);
         let announcement = &server.announcement;
         servers.push(Server {
             // A server with two games is two rows.
@@ -97,9 +103,9 @@ pub fn page(mut servers: Vec<Server>, state: &State, now: u64) -> Page {
     }
 }
 
-/// Replaces the file in one step, so the page never reads half of it.
-pub fn write(path: &Path, page: &Page) -> Result<()> {
-    let text = serde_json::to_string(page)?;
+/// Replaces the file in one step, so nobody ever reads half of it.
+pub fn write(path: &Path, content: &impl Serialize) -> Result<()> {
+    let text = serde_json::to_string(content)?;
     let partial = path.with_extension("json.partial");
     std::fs::write(&partial, text).with_context(|| format!("writing {}", partial.display()))?;
     std::fs::rename(&partial, path).with_context(|| format!("writing {}", path.display()))

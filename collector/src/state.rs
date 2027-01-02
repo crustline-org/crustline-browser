@@ -7,7 +7,8 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
-use crate::output::Server;
+use crate::history::History;
+use crate::output::{self, Server};
 
 pub const DAY_MS: u64 = 24 * 60 * 60_000;
 /// The chart has one point for each half hour.
@@ -21,6 +22,9 @@ pub struct State {
     slots: BTreeMap<u64, u64>,
     /// The day in UTC, counted since 1970, and its highest number of players.
     peak: (u64, u64),
+    /// Absent from files that an older collector wrote.
+    #[serde(default)]
+    pub charts: History,
 }
 
 /// Times are in Unix milliseconds.
@@ -43,10 +47,7 @@ impl State {
     }
 
     pub fn write(&self, path: &Path) -> Result<()> {
-        let partial = path.with_extension("json.partial");
-        std::fs::write(&partial, serde_json::to_string(self)?)
-            .with_context(|| format!("writing {}", partial.display()))?;
-        std::fs::rename(&partial, path).with_context(|| format!("writing {}", path.display()))
+        output::write(path, self)
     }
 
     /// Records one round. A server that was missing for longer than `grace`
@@ -140,6 +141,14 @@ mod tests {
         state.observe(&[server("a", 1)], back, GRACE);
         assert_eq!(state.online_for("a", back + DAY_MS - 1) / DAY_MS, 0);
         assert_eq!(state.online_for("a", back + DAY_MS) / DAY_MS, 1);
+    }
+
+    #[test]
+    fn the_file_of_an_older_collector_can_be_read() {
+        let old = r#"{"servers":{},"slots":{"5":7},"peak":[1,7]}"#;
+        let state: State = serde_json::from_str(old).unwrap();
+        assert_eq!(state.peak_today(), 7);
+        assert_eq!(state.slots[&5], 7);
     }
 
     #[test]

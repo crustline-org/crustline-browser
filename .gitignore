@@ -2,6 +2,7 @@ target/
 collector/collector.toml
 collector/state.json
 site/data/servers.json
+site/data/history/
 *.partial
 site/data/online.json
 out/
