@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The OpenTrack launcher · OpenTrack</title>
+  <meta name="description" content="It shows the servers, signs you in without an account and starts the game.">
+  <link rel="icon" type="image/png" href="favicon.png?v=dev">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=dev">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=dev">
+  <link rel="stylesheet" href="assets/owners.css?v=dev">
+  <script type="module" src="assets/owners.js?v=dev"></script>
+</head>
+<body class="guide" data-title="launcher_page" data-description="launcher_lead">
+  <!-- The texts below are the English originals. assets/owners.js replaces every
+       element that carries data-i18n with the text in the visitor's language. -->
+  <header class="top">
+    <div class="wrap top__row">
+      <a class="brand" href="./">
+        <img class="brand__mark" src="assets/logo.png?v=dev" alt="" width="32" height="32">
+        <span class="brand__name">OpenTrack</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav__link" href="./#servers" data-i18n="nav_servers">Servers</a>
+        <a class="nav__link is-current" aria-current="page" href="launcher.html" data-i18n="nav_launcher">Launcher</a>
+        <a class="nav__link" href="owners.html" data-i18n="nav_owners">For owners</a>
+        <a class="nav__link" href="help.html" data-i18n="nav_help">Help</a>
+      </nav>
+      <label class="visually-hidden" for="locale" data-i18n="language_switch">Interface language</label>
+      <select class="select select--quiet" id="locale"></select>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1 data-i18n="launcher_page">The OpenTrack launcher</h1>
+      <p class="lead" data-i18n="launcher_lead">It shows the servers, signs you in without an account and starts the game.</p>
+      <div class="actions">
+        <a class="button button--solid" href="https://github.com/crustline-org/opentrack-launcher/releases/latest" data-i18n="launcher_get">Download for Windows</a>
+      </div>
+    </section>
+    <section>
+      <h2 data-i18n="need">What you need</h2>
+      <ul>
+        <li data-i18n="need_win">64-bit Windows 10 or 11</li>
+        <li data-i18n="need_game">Your own copy of the game. The launcher contains none and downloads none</li>
+        <li data-i18n="need_layer">VODKA, the program that runs the game on your computer. You install it yourself</li>
+        <li data-i18n="need_tpm">A TPM 2.0 chip that is switched on</li>
+        <li data-i18n="need_admin">Administrator rights for the first start</li>
+      </ul>
+    </section>
+    <section>
+      <h2 data-i18n="steps">Three steps</h2>
+      <ol class="steps">
+        <li>
+          <h3 data-i18n="get1">Install the launcher</h3>
+          <p data-i18n="get1_text">On the page that opens, take the file that ends in x64-setup.exe.</p>
+        </li>
+        <li>
+          <h3 data-i18n="get2">Save your 24 words</h3>
+          <p data-i18n="get2_text">They bring your player to another computer. Nobody can restore them for you.</p>
+        </li>
+        <li>
+          <h3 data-i18n="get3">Choose a server</h3>
+          <p data-i18n="get3_text">The launcher finds the game by itself. If a multiplayer module is missing, it says so and can download most of them.</p>
+        </li>
+      </ol>
+      <p class="warning" data-i18n="words">Never send the 24 words to anybody, not even to us.</p>
+    </section>
+    <section>
+      <h2 data-i18n="questions">Questions</h2>
+      <div class="answers">
+        <details>
+          <summary data-i18n="q_warn">Why does Windows warn me?</summary>
+          <p data-i18n="a_warn">The installer is not signed for Windows yet, so the publisher is unknown. The file SHA256SUMS on the same page shows whether your download is complete.</p>
+        </details>
+        <details id="tpm">
+          <summary data-i18n="q_tpm">How do I know whether I have TPM 2.0?</summary>
+          <p data-i18n="a_tpm">Press Win+R and run tpm.msc. The version has to be 2.0. If Windows finds no chip, it may be switched off in the BIOS.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_update">How do I get new versions?</summary>
+          <p data-i18n="a_update">The launcher finds them itself and asks before it installs them.</p>
+        </details>
+        <details>
+          <summary data-i18n="q_linux">Does it work on Linux?</summary>
+          <p data-i18n="a_linux">It opens there and shows the servers, but it cannot start the game.</p>
+        </details>
+      </div>
+    </section>
+    <section>
+      <h2 data-i18n="ask">Ask us</h2>
+      <p data-i18n="ask_text">If the answer is not here, write to us on Fluxer.</p>
+      <div class="actions">
+        <a class="button button--outline contact" href="https://fluxer.gg/wwuT6YjS"><img src="assets/fluxer.png?v=dev" alt="" width="20" height="20"><span data-i18n="ask_open">Open Fluxer</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span data-i18n="foot_a">An independent hub on the open Crustline network. Not affiliated with the makers of the game or of the multiplayer platforms.</span>
+      <span class="foot__links"><a href="launcher.html" data-i18n="nav_launcher">Launcher</a> <a href="owners.html" data-i18n="nav_owners">For owners</a> <a href="review.html" data-i18n="review_page">How we review servers</a> <a href="help.html" data-i18n="nav_help">Help</a> <a class="contact" href="https://fluxer.gg/wwuT6YjS"><img src="assets/fluxer.png?v=dev" alt="" width="20" height="20">Fluxer</a></span>
+    </div>
+  </footer>
+</body>
+</html>

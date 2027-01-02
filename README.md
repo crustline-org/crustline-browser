@@ -31,6 +31,10 @@ Then open <http://localhost:8080>.
 
 The "Add your server" button in the header and the button in the owners section lead to https://crustline.online/, the site of the network this hub runs on. Servers join the hub through Crustline.
 
+## The launcher
+
+`site/launcher.html` leads players to the latest release of the [launcher](https://github.com/crustline-org/opentrack-launcher) and says what they need for it. The button always opens the newest release, so a new version needs no change here.
+
 ## Panel for owners
 
 [`panel/`](panel/README.md) is the program behind panel.opentrack.online.
