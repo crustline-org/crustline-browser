@@ -22,7 +22,7 @@ Then open <http://localhost:8080>.
 
 - Shows only servers that are online, sorted by the number of players.
 - Splits servers by game: GTA San Andreas, GTA V and GTA VI.
-- Filters by platform and by mode, and searches by name and tag.
+- Filters by platform, by mode and by whether anybody plays, and searches by name and tag.
 - Shows uptime as the number of days in a row a server has stayed online.
 - Turns each table row into a card on a phone.
 - Reloads the data every minute.
@@ -70,6 +70,7 @@ Each server has:
 | `platform`, `mode` or `modes` | For example `FiveM` and `Roleplay` |
 | `languages` | Codes such as `en` |
 | `is_outside` | `true` for a server that runs no node. The page says so |
+| `is_locked` | `true` for a server that asks for a password. The page says so. May be missing |
 | `players`, `max_players` | Players online and the limit |
 | `uptime_days` | Days in a row the server has stayed online. May be missing |
 | `image` | The address of a small square picture, or `null` |
