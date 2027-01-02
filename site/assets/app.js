@@ -1,8 +1,8 @@
 // Server list: loads the data, then filters, sorts and renders it in the
 // visitor's language.
 //
-// There are three sources. The monitoring data holds servers that announce
-// themselves on the network, with live numbers. The directory holds projects
+// There are three sources. The panel gives the servers that the launcher shows,
+// with live numbers, and players join them through the launcher. The directory holds projects
 // that OpenTrack lists by hand, with a link to their own site. The online file
 // holds the player counts of listed projects, collected every hour.
 // The page never shows offline servers.
@@ -95,9 +95,11 @@ function languageName(code) {
 }
 
 function initials(name) {
-  return name.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
+  return name.split(/\s+/).flatMap((word) => word.match(/[\p{L}\p{N}]/u) ?? []).slice(0, 2).join("").toUpperCase();
 }
 
+/** Servers without a node say nothing about their uptime, and the panel does not measure it. */
+const hasUptime = (server) => Number.isInteger(server.uptime_days);
 const hasNumber = (server) => Number.isInteger(server.players);
 
 /** Puts the texts of the chosen language into the page. */
@@ -239,8 +241,13 @@ function connectButton(server) {
   if (server.listed) return websiteLink(server);
   const safeLink = /^[a-z][a-z0-9+.-]*:/i.test(server.connect_url ?? "") && !/^(javascript|data|vbscript):/i.test(server.connect_url);
   if (safeLink) {
-    const link = el("a", "button button--solid", t("connect"));
+    const link = el("a", "button button--solid", t("join"));
     link.href = server.connect_url;
+    link.append(el("span", "visually-hidden", ` ${t("join_hint", { name: server.name })}`));
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      openLauncher(server);
+    });
     return link;
   }
   // Without an address there is nothing to connect to.
@@ -256,6 +263,21 @@ function connectButton(server) {
     }
   });
   return button;
+}
+
+/**
+ * A page cannot learn whether the launcher is there, so the dialog says what to
+ * do without it. Some browsers would leave the page for an unknown link, which
+ * the frame prevents.
+ */
+function openLauncher(server) {
+  const frame = el("iframe");
+  frame.hidden = true;
+  frame.src = server.connect_url;
+  document.body.append(frame);
+  setTimeout(() => frame.remove(), 5000);
+  $("join-title").textContent = t("join_title", { name: server.name });
+  $("join").showModal();
 }
 
 /** The languages of a project: a flag each, and the name when there is room for it. */
@@ -284,7 +306,8 @@ function row(server) {
   const box = el("div", "server");
   const text = el("div", "server__text");
   text.append(el("span", "server__name", server.name));
-  if (server.description) text.append(el("span", "server__about", server.description));
+  const about = server.description || (server.is_outside ? t("outside") : "");
+  if (about) text.append(el("span", "server__about", about));
   box.append(serverImage(server), text);
   name.append(box);
 
@@ -301,10 +324,10 @@ function row(server) {
   const modeBox = el("div", "pills");
   for (const value of server.modes) modeBox.append(el("span", "pill", value));
   for (const tag of server.tags ?? []) modeBox.append(el("span", "pill pill--quiet", tag));
-  mode.append(modeBox);
+  mode.append(modeBox.childElementCount ? modeBox : dash());
 
   const language = el("td", "cell-language");
-  language.append(languageList(server));
+  language.append(server.languages.length ? languageList(server) : dash());
 
   const players = el("td", "cell-players");
   const uptime = el("td", "num uptime cell-uptime");
@@ -337,7 +360,7 @@ function row(server) {
     bar.append(fill);
     playersBox.append(count, bar);
     players.append(playersBox);
-    uptime.append(el("strong", "", t("days", { n: number(server.uptime_days) })));
+    uptime.append(hasUptime(server) ? el("strong", "", t("days", { n: number(server.uptime_days) })) : dash());
   }
 
   const connect = el("td", "cell-connect");
@@ -367,24 +390,26 @@ function renderStats() {
   const live = state.servers.filter((server) => !server.listed);
   const counted = state.servers.filter(hasNumber);
   // Without any number the page is a plain directory: no totals, no chart.
-  document.body.classList.toggle("no-live", live.length === 0);
+  document.body.classList.toggle("no-uptime", !live.some(hasUptime));
   document.body.classList.toggle("no-players", counted.length === 0);
   $("stat-servers-box").classList.toggle("stat--big", counted.length === 0);
   $("stat-servers-label").textContent = t(live.length ? "stat_servers" : counted.length ? "stat_projects" : "stat_projects_listed");
   for (const game of ["gta-v", "gta-sa"]) {
     $(`stat-${game}`).textContent = number(state.servers.filter((server) => server.game === game).length);
   }
-  $("stat-players").textContent = number(counted.reduce((sum, server) => sum + server.players, 0));
+  const players = counted.reduce((sum, server) => sum + server.players, 0);
+  $("stat-players").textContent = number(players);
   $("stat-servers").textContent = number(state.servers.length);
 
   // The chart shows what was really measured over the last 24 hours.
   const dayAgo = Date.now() - 24 * 3600_000;
   const measured = (online.history ?? []).filter((point) => Date.parse(point.at) >= dayAgo);
-  const points = live.length ? (data.history_24h ?? []) : measured.map((point) => point.players);
-  const peak = live.length ? data.peak_today : Math.max(0, ...points);
+  const points = data.history_24h ?? measured.map((point) => point.players);
+  // The last point of the hourly count can be lower than the numbers of now.
+  const peak = data.peak_today ?? (points.length ? Math.max(players, ...points) : 0);
   $("stat-peak").textContent = peak ? number(peak) : "–";
   drawChart(points);
-  const hours = live.length || measured.length < 2 ? 24 : Math.max(1, Math.round((Date.now() - Date.parse(measured[0].at)) / 3600_000));
+  const hours = data.history_24h || measured.length < 2 ? 24 : Math.max(1, Math.round((Date.now() - Date.parse(measured[0].at)) / 3600_000));
   $("axis-start").textContent = t("hours_ago", { n: hours });
   $("axis-middle").textContent = hours >= 2 ? t("hours_ago", { n: Math.round(hours / 2) }) : "";
   $("chart-box").hidden = points.length < 2;
@@ -416,7 +441,7 @@ function renderStatus() {
   const notes = [];
   if (live.length) {
     const time = new Date(data.updated_at ?? Date.now()).toLocaleTimeString(state.locale, { hour: "2-digit", minute: "2-digit" });
-    notes.push(`${data.sample ? `${t("note_sample")} ` : ""}${t("note_live", { time })}`);
+    notes.push(`${data.sample ? `${t("note_sample")} ` : ""}${t(live.some(hasUptime) ? "note_live" : "note_join", { time })}`);
   }
   if (listed.length) {
     notes.push(t("note_listed"));
@@ -477,7 +502,8 @@ async function load() {
     console.error(liveResult.reason, directoryResult.reason);
     return;
   }
-  const data = liveResult.value ?? {};
+  // A short failure of the panel does not take its servers away.
+  const data = liveResult.value ?? state.loaded?.data ?? {};
   const directory = directoryResult.value ?? {};
   const online = onlineResult.value ?? {};
   const descriptions = translatedResult.value?.descriptions ?? {};
