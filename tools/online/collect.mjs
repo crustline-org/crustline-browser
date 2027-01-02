@@ -16,6 +16,9 @@ const USER_AGENT = "OpenTrack/1.0 (+https://opentrack.online)";
 const OPEN_MP_LIST = "https://api.open.mp/servers";
 const MTA_LIST = "https://master.mtasa.com/ase/mta/";
 const FIVEM_JOIN = "https://cfx.re/join/";
+const SERVERS = "https://panel.opentrack.online/servers.json";
+/** All servers that the launcher shows, beside the ids of the listed projects. */
+const OWN = "opentrack";
 const PUBLISHED = "https://opentrack.online/data/online.json";
 
 /**
@@ -147,6 +150,12 @@ export async function countOwn(projects, read = getText) {
   return counts;
 }
 
+/** The servers that players join through the launcher, as one number for the chart. */
+export function countServers({ servers }) {
+  const players = servers.map((server) => server.players).filter((count) => Number.isInteger(count) && count >= 0);
+  return { [OWN]: { players: players.reduce((sum, count) => sum + count, 0), servers: players.length } };
+}
+
 async function getText(url) {
   const response = await fetch(url, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(20_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -202,6 +211,7 @@ async function main() {
     ["MTA master server list", async () => countMta(projects, parseMtaList(await getBuffer(MTA_LIST)))],
     ["FiveM servers, asked one by one", async () => countFivem(projects)],
     ["Numbers the projects publish themselves", async () => countOwn(projects)],
+    ["Servers of the launcher", async () => countServers(await getJson(SERVERS))],
   ];
   const fresh = {};
   const sources = [];
@@ -222,7 +232,7 @@ async function main() {
   } catch (error) {
     console.log(`Nothing published could be read (${error.message}). The history starts again.`);
   }
-  const listed = new Set(projects.map((project) => project.id));
+  const listed = new Set([OWN, ...projects.map((project) => project.id)]);
   const result = merge(previous, fresh, sources, Date.now());
   for (const id of Object.keys(result.counts)) if (!listed.has(id)) delete result.counts[id];
   console.log(`Published: ${Object.keys(result.counts).length} projects, ${result.history.length} points of history.`);

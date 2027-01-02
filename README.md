@@ -51,13 +51,13 @@ The interface is translated in `site/assets/i18n.js`. English is the base, and a
 
 ## Data
 
-`site/index.html` names the data source in `data-api` on the `<html>` element. The response is one JSON object:
+`site/index.html` names the data source in `data-api` on the `<html>` element. The panel answers there with [the servers that the launcher shows](panel/README.md#the-servers-for-the-site). Without an answer, the page shows its listed projects alone. To work on the page without the panel, put `data/servers.sample.json` there. The response is one JSON object:
 
 | Field | Meaning |
 |---|---|
 | `updated_at` | When the data was collected: Unix time in milliseconds, or ISO 8601 |
-| `peak_today` | The highest number of players online today |
-| `history_24h` | Players online over the last 24 hours, one value for each half hour, oldest first |
+| `peak_today` | The highest number of players online today. May be missing |
+| `history_24h` | Players online over the last 24 hours, one value for each half hour, oldest first. Without it, the chart shows the [hourly counts](#player-counts-of-listed-projects) |
 | `servers` | The servers that are online |
 
 Each server has:
@@ -65,14 +65,16 @@ Each server has:
 | Field | Meaning |
 |---|---|
 | `id` | A stable identifier |
-| `name`, `tags` | What the owner calls the server |
+| `name`, `tags`, `description` | What the owner says about the server |
 | `game` | `gta-sa`, `gta-v` or `gta-vi` |
-| `platform`, `mode` | For example `FiveM` and `Roleplay` |
+| `platform`, `mode` or `modes` | For example `FiveM` and `Roleplay` |
+| `languages` | Codes such as `en` |
+| `is_outside` | `true` for a server that runs no node. The page says so |
 | `players`, `max_players` | Players online and the limit |
-| `uptime_days` | Days in a row the server has stayed online |
+| `uptime_days` | Days in a row the server has stayed online. May be missing |
 | `image` | The address of a small square picture, or `null` |
 | `address` | `host:port`, copied when a player presses Connect, or `null` |
-| `connect_url` | A link that opens the game, or `null` |
+| `connect_url` | The link of the Join button, or `null`. The panel gives `opentrack://server/<id>`, which opens the launcher. The page cannot learn whether it is installed, so it also says where to get it |
 
 ## Listed projects
 
@@ -118,7 +120,7 @@ There are three sources:
 
 A FiveM server is counted only when its name carries the text in `match`, so a join code that has moved to another server adds nothing. A server that does not answer is left out of the sum.
 
-The page shows only projects with a known number. When a source does not answer, a project keeps its last number, with the time it was taken, for up to two days. Each run also adds the total to a history of the last two days, kept in the same file, and the chart on the page draws the last 24 hours of it. The job reads the published file to carry both forward, so nothing is committed to the repository.
+The page shows only projects with a known number. When a source does not answer, a project keeps its last number, with the time it was taken, for up to two days. Each run also adds the total to a history of the last two days, kept in the same file, and the chart on the page draws the last 24 hours of it. The servers of the launcher count there as one number, `opentrack`. The job reads the published file to carry both forward, so nothing is committed to the repository.
 
 Run the tests with `node --test tools/online/collect.test.mjs`.
 

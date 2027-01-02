@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countFivem, countMta, countOpenMp, countOwn, merge, parseMtaList, readSiteNumber, sumStatus } from "./collect.mjs";
+import { countFivem, countMta, countOpenMp, countOwn, merge, parseMtaList, readSiteNumber, sumStatus, countServers } from "./collect.mjs";
 
 const project = (id, addresses) => ({ id, online: { source: "open.mp", addresses } });
 
@@ -117,4 +117,9 @@ test("projects with their own number are counted, and a page that fails is left 
     throw new Error("HTTP 503");
   };
   assert.deepEqual(await countOwn(projects, read), { a: { players: 3491, servers: 1 }, b: { players: 15, servers: 2 } });
+});
+
+test("the servers of the launcher are one number", () => {
+  const servers = [{ players: 142 }, { players: 20 }, { players: null }];
+  assert.deepEqual(countServers({ servers }), { opentrack: { players: 162, servers: 2 } });
 });

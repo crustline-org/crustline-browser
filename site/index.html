@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-api="" data-directory="data/projects.json" data-online="data/online.json">
+<html lang="en" data-api="https://panel.opentrack.online/servers.json" data-directory="data/projects.json" data-online="data/online.json">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -124,6 +124,15 @@
       <a class="contact" href="https://fluxer.gg/wwuT6YjS"><img src="assets/fluxer.png?v=dev" alt="" width="20" height="20">Fluxer</a>
     </div>
   </footer>
+  <dialog class="join" id="join" aria-labelledby="join-title">
+    <h2 id="join-title"></h2>
+    <p data-i18n="join_text">Your browser may ask whether to open OpenTrack. The server is then chosen in the launcher, and you only press Join.</p>
+    <p data-i18n="join_missing">Nothing has opened? You need the OpenTrack launcher for Windows. If you have it, let it update itself.</p>
+    <form class="owners__actions" method="dialog">
+      <a class="button button--solid" href="launcher.html" data-i18n="launcher_get">Download for Windows</a>
+      <button class="button button--outline" data-i18n="join_close">Close</button>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
