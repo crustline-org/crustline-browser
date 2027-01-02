@@ -52,6 +52,8 @@ fn other(name: &str, port: u16, players: u64) -> outside::Server {
         name: name.into(),
         players,
         max_players: 100,
+        locked: players == 0,
+        picture: Some("08".repeat(32)),
     }
 }
 
@@ -89,6 +91,7 @@ fn the_site_shows_what_the_launcher_shows() {
     let others = [
         other("Small", 7, 1),
         other("Large", 8, 50),
+        other("Empty", 6, 0),
         other("Refused", 9, 9),
         // The approved server takes its place, and the new one does not.
         other("Twin of 1", 1, 9),
@@ -96,7 +99,10 @@ fn the_site_shows_what_the_launcher_shows() {
     ];
     let servers = shown(&list(), &connected, &others);
     let names: Vec<_> = servers.iter().map(|it| it.name.as_str()).collect();
-    assert_eq!(names, ["Quiet", "New one", "Large", "Twin of 2", "Small"]);
+    assert_eq!(
+        names,
+        ["Quiet", "New one", "Large", "Twin of 2", "Small", "Empty"]
+    );
 
     let [first, new, large, ..] = &servers[..] else {
         panic!("servers are missing");
@@ -113,6 +119,12 @@ fn the_site_shows_what_the_launcher_shows() {
         (&None, &["ru".into()][..])
     );
     assert!(large.is_outside && !new.is_outside);
+    assert!(!large.is_locked && servers[5].is_locked);
+    // It has an address only once the panel has the file.
+    assert_eq!(
+        (&large.image, large.picture),
+        (&None, Some(PictureHash([8; 32])))
+    );
     let link = format!("opentrack://server/{}", hex::encode(others[1].id()));
     assert_eq!(large.connect_url, link);
     // Players join through the launcher.

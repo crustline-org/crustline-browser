@@ -39,7 +39,8 @@ docker run -v panel:/data -e PANEL_BACKUP=https://storage.bunnycdn.com/ZONE/pane
 `GET /servers.json` is what opentrack.online reads, because a browser does not accept the certificates of the Hubs. Once a minute the panel asks the Hubs for the servers with a node and for those from the official lists, and keeps what the signed list allows. `opentrack-approved` from the launcher decides that, so the site shows the same servers. Only the games in `src/servers.rs` are shown: a new one in `brand.json` of the launcher has to be added there.
 
 - There are no addresses in it, only links that open the launcher.
-- Approved pictures come from the Hubs as well, and the panel passes them on at `/servers/pictures/<SHA-256>`. If no Hub has one, `image` is its address in the folder that the signed list names.
+- Servers of the official lists are there even if nobody plays, and `is_locked` marks those with a password. Their pictures come from the same lists.
+- Approved pictures come from the Hubs as well, and the panel passes them on at `/servers/pictures/<SHA-256>`. If no Hub has an approved one, `image` is its address in the folder that the signed list names.
 - If all Hubs are silent, the last answer counts for ten minutes. After that, and without a signed list, the answer is 503 and the site shows its listed projects alone.
 
 ## Texts
